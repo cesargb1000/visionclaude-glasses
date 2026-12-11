@@ -12,15 +12,15 @@ Arquivos importantes (no PC):
 
 1. **[no PC] Descobrir o plano do Claude.** Abra https://claude.ai > seu nome (canto) > Configurações > Plano (ou Cobrança). Anote: Pro, Max, Team ou Enterprise.
    - Pro ou Max: o canal funciona sem mais nada.
-   - Team ou Enterprise: só funciona depois que um Owner (dono) da organização liga "Channels" em https://claude.ai/admin-settings/claude-code (Configurações da organização > Claude Code > Channels). Se você é o Owner, ligue lá. Se não for, use outra conta Pro/Max no passo 3, ou peça ao Owner para ligar.
+   - Team ou Enterprise: só funciona depois que um Owner (dono) da organização liga "Channels" em https://claude.ai/admin-settings/claude-code (Configurações da organização > Claude Code > Channels). Se você é o Owner, ligue lá. Se não for, use outra conta Pro/Max no passo 4, ou peça ao Owner para ligar.
 2. **[no PC] Instalar o iTunes da Apple** (o Sideloadly precisa dos drivers do iPhone). Use o instalador direto da Apple, não o da Microsoft Store: https://www.apple.com/itunes/download/win64 . Conferi em 11/12/2026: esse link vai direto para `iTunes64Setup.exe` no servidor da Apple (cerca de 200 MB), que é o instalador de fora da Loja. Instale e reinicie o PC se pedir.
-3. **[no PC] Entrar no Claude no perfil separado.** Este Claude dos óculos é separado do seu Claude de trabalho, de propósito (sem seus arquivos, chaves e ferramentas). Abra um Terminal novo (PowerShell) e rode:
+3. **[no PC] Tailscale ligada e logada** (o ícone da Tailscale na bandeja deve estar conectado). Faça isto antes do passo 4: o script usa o endereço dela para o iPhone achar o PC de qualquer lugar.
+4. **[no PC] Entrar no Claude no perfil separado.** Este Claude dos óculos é separado do seu Claude de trabalho, de propósito (sem seus arquivos, chaves e ferramentas). Abra um Terminal novo (PowerShell) e rode:
    `powershell -ExecutionPolicy Bypass -File C:\Ferramentas\visionclaude-glasses\windows\iniciar-visionclaude.ps1`
    Na primeira vez o Claude pede login: escolha entrar com a conta claude.ai, termine no navegador e volte. Depois aparece um aviso do canal de desenvolvimento: responda **"I am using this for local development"**.
    - O script também gera o arquivo de dados do iPhone e mostra o endereço do servidor.
    - Deixe essa janela aberta enquanto usar os óculos. Para parar, feche a janela.
-   - O painel abre no endereço Tailscale mostrado pelo script (http://NOME.ts.net:18790), não em localhost, quando a Tailscale está ligada.
-4. **[no PC] Tailscale ligada e logada** (o ícone da Tailscale na bandeja deve estar conectado). O script usa o endereço dela para o iPhone achar o PC de qualquer lugar.
+   - O painel abre no endereço da Tailscale que o script mostra (http://100.x.x.x:18790), não em localhost.
 
 ## Parte B: instalar o app no iPhone, pelo Windows
 
@@ -70,7 +70,7 @@ O Windows pode barrar a porta 18790. A solução existe (`windows\firewall-model
 
 - Aviso de canais desativados pela organização, ou o Claude abre mas não recebe nada: é o plano Team/Enterprise sem "Channels" ligado (passo 1). Peça ao Owner ou use uma conta Pro/Max.
 - Confira que a janela do script segue aberta e que você respondeu "I am using this for local development".
-- Se o PC reiniciou, rode o script de novo (passo 3) e toque em **Conectar** no app.
+- Se o PC reiniciou, rode o script de novo (passo 4) e toque em **Conectar** no app.
 
 ## Renovar a cada 7 dias
 
