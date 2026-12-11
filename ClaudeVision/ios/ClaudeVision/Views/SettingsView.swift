@@ -572,7 +572,7 @@ struct SettingsView: View {
                     settingIcon("hand.tap", color: .green)
                     Toggle("Capture button talks to Claude", isOn: $config.glassesButtons)
                 }
-                Text("Off: the capture button stays only with Meta (photo/video). Talk to Claude with \"Hey Claude\" or a double tap on the touchpad. Say \"End Claude\" or tap the touchpad once to pause (music returns to normal quality); tap once more to resume. Reconnect the glasses after changing.")
+                Text("Off: touchpad and capture button stay only with Meta (music, photo/video). Talk to Claude with \"Hey Claude\". Say \"End Claude\" or tap the touchpad once to pause (music returns to normal quality); \"Hey Claude\" resumes. Reconnect the glasses after changing.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

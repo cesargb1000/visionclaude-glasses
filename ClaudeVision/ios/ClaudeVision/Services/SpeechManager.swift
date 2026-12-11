@@ -245,6 +245,8 @@ class SpeechManager: NSObject, ObservableObject {
         request.contextualStrings = contextualStrings
         if speechRecognizer?.supportsOnDeviceRecognition == true {
             request.requiresOnDeviceRecognition = true
+        } else {
+            print("[Speech] On-device recognition NOT supported for this language: audio may go to Apple servers")
         }
         recognitionRequest = request
 

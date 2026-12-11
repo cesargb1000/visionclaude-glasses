@@ -475,11 +475,15 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
     /// Experimental in DAT 1.1: button and touchpad events from the glasses.
     private func startInputs(_ session: DeviceSession) {
         guard inputs == nil else { return }
+        // Touchpad and capture button stay 100% with Meta (music, photo/video). Only the
+        // single touch is reserved by the system (pauses the DAT session). Inputs are used
+        // only if the user turns the option on.
+        guard buttonsEnabled else {
+            print("[RayBan] Inputs: off (touchpad and capture button stay with Meta)")
+            return
+        }
         do {
-            // The capture button stays 100% with Meta (photo/video) unless the user turns it on.
-            let config = buttonsEnabled
-                ? InputsConfiguration(sources: [.captouch, .captureButton, .actionButton], consumeBack: false)
-                : InputsConfiguration(sources: [.captouch, .actionButton], consumeBack: false)
+            let config = InputsConfiguration(sources: [.captureButton, .actionButton], consumeBack: false)
             guard let newInputs = try session.addInputs(configuration: config) else {
                 print("[RayBan] Inputs: not available on these glasses")
                 return
@@ -501,7 +505,6 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
                     let label: String?
                     switch event {
                     case .capture(let press, _, _): label = press == .shortPress ? "capture button" : nil
-                    case .select(let source, _): label = "\(source) tap"
                     case .button(let type, _, _): label = "\(type) button"
                     default: label = nil
                     }

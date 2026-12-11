@@ -341,7 +341,8 @@ class SessionViewModel: ObservableObject {
     }
 
     func startListening(followUp: Bool) {
-        if followUp && wakeMode && lastReplyAsked { arm(for: Self.followUpWindow) }
+        // After each reply go back to waiting only for the wake word (no open follow-up window),
+        // so nothing is sent to Claude without "Hey Claude".
         startListening()
     }
 
@@ -435,6 +436,9 @@ class SessionViewModel: ObservableObject {
         let stripped = Self.stripWakeWord(text, word: config.wakeWord)
         if !wakeMode { return stripped ?? text }
         if let rest = stripped {
+            // Heard the wake word while the glasses session is paused: resume it
+            // (the glasses mic comes back when the session reports started).
+            if rayBanManager.isPaused { rayBanManager.resumeSession() }
             if rest.isEmpty {
                 // Just the wake word: listen for the actual request.
                 speechManager.playEarcon(up: true)
