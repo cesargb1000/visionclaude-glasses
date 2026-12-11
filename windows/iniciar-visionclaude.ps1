@@ -66,7 +66,7 @@ $mcp = [ordered]@{ mcpServers = [ordered]@{ visionclaude = [ordered]@{
     VISIONCLAUDE_INBOX_DAYS = '7'
     USERPROFILE = $env:USERPROFILE
   } } } }
-$mcp | ConvertTo-Json -Depth 6 | Set-Content -Path (Join-Path $sessao '.mcp.json') -Encoding UTF8
+[IO.File]::WriteAllText((Join-Path $sessao '.mcp.json'), ($mcp | ConvertTo-Json -Depth 6), (New-Object System.Text.UTF8Encoding($false)))
 
 # 5) Ambiente da sessao travada
 # Perfil separado do Claude Code: sem os MCPs, plugins, skills, ganchos, CLAUDE.md e memoria do Cesar.

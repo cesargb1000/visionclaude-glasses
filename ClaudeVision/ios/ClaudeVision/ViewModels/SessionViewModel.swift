@@ -411,7 +411,7 @@ class SessionViewModel: ObservableObject {
             .filter { !$0.isEmpty }
             .joined(separator: " ")
         let names = ["claude", "cloud", "claud", "clod", "cláudio", "claudio", "cláudia", "claudia"]
-        let verbs = ["end", "stop", "encerrar", "encerra", "encerre", "parar", "pare", "para"]
+        let verbs = ["end", "stop", "encerrar", "encerra", "encerre", "parar", "pare"]
         let words = t.split(separator: " ").map(String.init)
         guard words.count <= 4, let first = words.first(where: { !["hey", "ok", "okay", "ei", "oi"].contains($0) }),
               verbs.contains(first), let last = words.last else { return false }
