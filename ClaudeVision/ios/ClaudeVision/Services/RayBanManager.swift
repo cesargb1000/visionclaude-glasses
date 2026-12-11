@@ -39,9 +39,21 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
     var onTalkPressed: ((String) -> Void)?
     /// Called when the capture button is double-pressed: look (camera) and listen.
     var onLookPressed: ((String) -> Void)?
-    /// When false (default) the app does not ask for the glasses' buttons, so the
-    /// capture button keeps doing only Meta's photo/video.
+    /// When false (default) the app does not ask for the capture button, so it
+    /// keeps doing only Meta's photo/video. Touchpad (double tap) always works.
     var buttonsEnabled = false
+    /// True while the glasses session is paused (single touchpad tap, or "End Claude").
+    @Published private(set) var isPaused = false
+
+    /// Pause the glasses session (same as a single touchpad tap). The state change
+    /// arrives through `handleSessionState`, which moves the mic off HFP.
+    func pauseSession() {
+        deviceSession?.pause()
+    }
+
+    func resumeSession() {
+        deviceSession?.resume()
+    }
     /// The camera only runs on demand (double press, or a request that needs to see).
     @Published private(set) var cameraOn = false
     private var framesSinceStart = 0
@@ -252,12 +264,25 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
             // Glasses are ready: buttons and mic on, camera off until it's needed.
             sessionAttempts = 0
             connectionStatus = .connected
+            if isPaused {
+                // Resumed: back to the glasses mic.
+                isPaused = false
+                AudioSessionManager.shared.useGlassesMic()
+            }
             if let session = deviceSession { startInputs(session) }
             if cameraAfterRestart || keepCameraOn {
                 cameraAfterRestart = false
                 Task { await self.startCamera() }
             }
+        case .paused:
+            // Paused: leave HFP (iPhone mic, engine keeps running) so the glasses go back to A2DP.
+            isPaused = true
+            AudioSessionManager.shared.usePhoneMic()
         case .stopped:
+            if isPaused {
+                isPaused = false
+                AudioSessionManager.shared.useGlassesMic()
+            }
             streamTokens.clear()
             camera = nil
             cameraOn = false
@@ -449,13 +474,12 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
 
     /// Experimental in DAT 1.1: button and touchpad events from the glasses.
     private func startInputs(_ session: DeviceSession) {
-        guard buttonsEnabled else {
-            print("[RayBan] Inputs: glasses buttons off (capture button stays with Meta)")
-            return
-        }
         guard inputs == nil else { return }
         do {
-            let config = InputsConfiguration(sources: [.captouch, .captureButton, .actionButton], consumeBack: false)
+            // The capture button stays 100% with Meta (photo/video) unless the user turns it on.
+            let config = buttonsEnabled
+                ? InputsConfiguration(sources: [.captouch, .captureButton, .actionButton], consumeBack: false)
+                : InputsConfiguration(sources: [.captouch, .actionButton], consumeBack: false)
             guard let newInputs = try session.addInputs(configuration: config) else {
                 print("[RayBan] Inputs: not available on these glasses")
                 return

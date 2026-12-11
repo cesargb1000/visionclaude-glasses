@@ -212,7 +212,6 @@ class SessionViewModel: ObservableObject {
 
     func connect() async {
         errorMessage = nil
-        endedByVoice = false
         guard config.anyHostIsUsable else {
             errorMessage = config.hostProblem
             return
@@ -300,7 +299,6 @@ class SessionViewModel: ObservableObject {
     // MARK: - Voice
 
     func toggleListening() {
-        endedByVoice = false
         if state == .standby {
             talkPressed("screen")
             return
@@ -381,7 +379,6 @@ class SessionViewModel: ObservableObject {
     /// fresh, and send whatever is said next (until a pause), no wake word needed.
     func talkPressed(_ source: String) {
         guard isConnected else { return }
-        endedByVoice = false
         print("[Session] Talk pressed (\(source))")
         if speechManager.isSpeaking { speechManager.stopSpeaking() }
         speechManager.playEarcon(up: true)
@@ -405,10 +402,6 @@ class SessionViewModel: ObservableObject {
         }
     }
 
-    /// True after the voice command "End Claude": mic stays off and the audio session is
-    /// released (so music returns to normal quality) until the user turns the mic on again.
-    private var endedByVoice = false
-
     /// "End Claude" / "Stop Claude" / "Encerrar Claude" (with or without "Hey").
     static func isEndCommand(_ text: String) -> Bool {
         let t = text.lowercased()
@@ -423,16 +416,17 @@ class SessionViewModel: ObservableObject {
         return names.contains(last)
     }
 
-    /// Stops the mic and releases the audio session so other apps (music) get normal audio back.
+    /// Same as a single touchpad tap: pause the glasses session. The glasses leave HFP and go
+    /// back to A2DP (music in normal quality); the app keeps its engine running on the iPhone mic.
+    /// Touch the touchpad once again to resume.
     func endClaude() {
-        print("[Session] End Claude command")
-        endedByVoice = true
+        print("[Session] End Claude command: pausing the glasses session")
         armTimer?.invalidate()
         armed = false
         speechManager.stopSpeaking()
-        speechManager.shutdownMic()
-        AudioSessionManager.shared.deactivate()
-        state = .idle
+        rayBanManager.pauseSession()
+        // Keep listening (wake word) on the iPhone mic: the recognizer was not stopped.
+        if !speechManager.isListening { startListening() }
     }
 
     private func gate(_ text: String) -> String? {
@@ -470,7 +464,6 @@ class SessionViewModel: ObservableObject {
     }
 
     func startListening() {
-        guard !endedByVoice else { return }
         if speechManager.isSpeaking {
             speechManager.stopSpeaking()
         }

@@ -562,9 +562,9 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 14) {
                     settingIcon("hand.tap", color: .green)
-                    Toggle("Glasses buttons talk to Claude", isOn: $config.glassesButtons)
+                    Toggle("Capture button talks to Claude", isOn: $config.glassesButtons)
                 }
-                Text("Off: the capture button stays only with Meta (photo/video). Claude starts with \"Hey Claude\" and stops with \"End Claude\". Reconnect the glasses after changing.")
+                Text("Off: the capture button stays only with Meta (photo/video). Talk to Claude with \"Hey Claude\" or a double tap on the touchpad. Say \"End Claude\" or tap the touchpad once to pause (music returns to normal quality); tap once more to resume. Reconnect the glasses after changing.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

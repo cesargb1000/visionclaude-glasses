@@ -23,7 +23,7 @@ class AudioSessionManager {
         // category/route while a DAT session runs makes the glasses report
         // "Device unavailable" (meta-wearables-dat-ios #292).
         if session.category == .playAndRecord && session.mode == .voiceChat
-            && session.currentRoute.inputs.contains(where: { $0.portType == .bluetoothHFP }) {
+            && (!glassesMicWanted || session.currentRoute.inputs.contains(where: { $0.portType == .bluetoothHFP })) {
             return
         }
 
@@ -39,7 +39,7 @@ class AudioSessionManager {
         try session.setActive(true)
 
         // If Ray-Ban glasses are connected via Bluetooth, prefer their mic
-        routeToBluetoothMicIfAvailable()
+        if glassesMicWanted { routeToBluetoothMicIfAvailable() }
     }
 
     /// Route audio input to Bluetooth mic (glasses) if available
@@ -99,6 +99,36 @@ class AudioSessionManager {
         print("[Audio] No Bluetooth mic found — using iPhone mic")
     }
 
+    /// False while the glasses session is paused: the mic input is the iPhone's, so the glasses
+    /// leave HFP (call quality) and go back to A2DP (normal music quality).
+    private(set) var glassesMicWanted = true
+
+    /// Glasses paused: move the input to the iPhone mic WITHOUT stopping the audio engine
+    /// (a locked iPhone won't let a stopped engine record again).
+    func usePhoneMic() {
+        glassesMicWanted = false
+        let session = AVAudioSession.sharedInstance()
+        guard let phone = session.availableInputs?.first(where: { $0.portType == .builtInMic }) else {
+            print("[Audio] No built-in mic available to switch to")
+            return
+        }
+        do {
+            try session.setPreferredInput(phone)
+            lastRouteChange = Date()
+            print("[Audio] Paused: input is now the iPhone mic (glasses can return to A2DP)")
+        } catch {
+            print("[Audio] Could not switch to the iPhone mic: \(error)")
+        }
+    }
+
+    /// Glasses resumed: back to the glasses mic.
+    func useGlassesMic() {
+        glassesMicWanted = true
+        routeToBluetoothMicIfAvailable()
+        lastRouteChange = Date()
+        print("[Audio] Resumed: input is back on the glasses mic")
+    }
+
     func deactivate() {
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
@@ -132,7 +162,7 @@ class AudioSessionManager {
         case .newDeviceAvailable:
             // New Bluetooth device connected — try to route mic to it
             print("[Audio] New audio device connected")
-            routeToBluetoothMicIfAvailable()
+            if glassesMicWanted { routeToBluetoothMicIfAvailable() }
             lastRouteChange = Date()
         case .oldDeviceUnavailable:
             print("[Audio] Audio device disconnected — falling back to iPhone mic")
