@@ -157,14 +157,14 @@ struct ContentView: View {
                                 startPoint: .top, endPoint: .bottom
                             ))
                         if viewModel.frameSourceStatus.isConnected && !viewModel.glassesCameraOn {
-                            Text("Camera off · double-press to look")
+                            Text("Câmera desligada · diga \"olha isso\"")
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
                         } else if viewModel.frameSourceStatus.isConnected {
                             ProgressView()
                                 .tint(.anthropicOrange)
                                 .scaleEffect(1.1)
-                            Text("Receiving stream...")
+                            Text("Recebendo vídeo...")
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
                         } else {

@@ -4,12 +4,12 @@ import AVFoundation
 import UIKit
 
 enum SessionState: String {
-    case disconnected = "Disconnected"
-    case idle = "Ready"
-    case standby = "Waiting for wake word"
-    case listening = "Listening"
-    case thinking = "Thinking"
-    case speaking = "Speaking"
+    case disconnected = "Desconectado"
+    case idle = "Pronto"
+    case standby = "Esperando \"Hey Claude\""
+    case listening = "Ouvindo"
+    case thinking = "Pensando"
+    case speaking = "Falando"
 }
 
 @MainActor
@@ -411,7 +411,7 @@ class SessionViewModel: ObservableObject {
             .components(separatedBy: CharacterSet.letters.inverted)
             .filter { !$0.isEmpty }
             .joined(separator: " ")
-        let names = ["claude", "cloud", "claud", "clod", "cláudio", "claudio", "cláudia", "claudia"]
+        let names = ["claude", "claud"]
         let verbs = ["end", "stop", "encerrar", "encerra", "encerre", "parar", "pare"]
         let words = t.split(separator: " ").map(String.init)
         guard words.count <= 4, let first = words.first(where: { !["hey", "ok", "okay", "ei", "oi"].contains($0) }),
@@ -458,7 +458,7 @@ class SessionViewModel: ObservableObject {
         var variants = [String]()
         // Longest first, so "Mark's" isn't cut short at "Mark".
         if w == "mars" { variants += ["mars's", "mark's", "mar's", "mars'", "marks", "mark"] }
-        if w == "claude" { variants += ["claude's", "cloud's", "clouds", "cloud", "claud", "clod", "cláudio", "claudio", "cláudia", "claudia"] }
+        if w == "claude" { variants += ["claude's", "claud"] }
         variants.append(NSRegularExpression.escapedPattern(for: w))
         let pattern = "^\\W*(?:(?:hey|hi|hay|okay|ok|yo|ei|eai|e aí|oi|olá|ola|fala)[\\s,]+)?(?:" + variants.joined(separator: "|") + ")\\b[\\s,.!?:;-]*"
         guard let re = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else { return nil }
@@ -482,7 +482,7 @@ class SessionViewModel: ObservableObject {
             errorMessage = nil
         } catch {
             micFailures += 1
-            errorMessage = "Mic: \(error.localizedDescription)"
+            errorMessage = "Microfone: \(error.localizedDescription)"
             if micFailures == 1 || micFailures % 10 == 0 {
                 print("[Session] Mic start failed (\(micFailures)x): \(error.localizedDescription); retrying")
             }

@@ -45,11 +45,11 @@ $token = (Get-Content $tokenArq -Raw).Trim()
 $texto = @(
   'Dados para o app VisionClaude no iPhone (arquivo so seu, nao compartilhe)',
   '',
-  "Host (em casa e fora, com Tailscale ligada no iPhone): $nome",
+  "Servidor (em casa e fora, com Tailscale ligada no iPhone): $nome",
   "IP da Tailscale deste PC: $ip   porta: $porta",
-  "Token: $token",
+  "Chave do canal: $token",
   '',
-  'O iOS bloqueia IP 100.x em http; use o nome .ts.net no Host e no Away Host.'
+  'O iOS bloqueia IP 100.x em http; use o nome .ts.net em "Servidor" (e em "Servidor fora de casa", se usar).'
 )
 Set-Content -Path $dados -Value $texto -Encoding UTF8
 & icacls $dados /inheritance:r /grant:r "$($env:USERNAME):(F)" | Out-Null
@@ -80,7 +80,7 @@ Remove-Item Env:ANTHROPIC_AUTH_TOKEN -ErrorAction SilentlyContinue
 Remove-Item Env:CLAUDE_CODE_OAUTH_TOKEN -ErrorAction SilentlyContinue
 
 Write-Host ''
-Write-Host "Servidor dos oculos: http://${host_}:$porta   (painel: http://localhost:$porta)" -ForegroundColor Green
+Write-Host "Servidor dos oculos: http://${host_}:$porta   (painel: abre no mesmo endereco, http://${host_}:$porta, nao em localhost)" -ForegroundColor Green
 if ($nome) { Write-Host "Nome para o iPhone: $nome" }
 Write-Host "Token e dados do iPhone: $dados (abra esse arquivo; o token nao aparece aqui)"
 Write-Host 'Na abertura, responda "I am using this for local development" (aviso do canal de desenvolvimento).'
