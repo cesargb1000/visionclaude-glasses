@@ -30,6 +30,7 @@ class SessionViewModel: ObservableObject {
                 voiceId: config.elevenLabsVoiceId
             )
             speechManager.setVoice(config.elevenLabsVoiceId)
+            speechManager.setLanguage(config.speechLanguage)
             speechManager.configureHomeAssistantVoice(baseURL: config.homeAssistantBaseURL, engineId: config.homeAssistantVoice)
             applyFilmingMode()
             rayBanManager.buttonsEnabled = config.glassesButtons
@@ -75,6 +76,7 @@ class SessionViewModel: ObservableObject {
         setupBridgeCallbacks()
         setupCodeDetection()
         rayBanManager.startMonitoringRegistration()
+        speechManager.setLanguage(config.speechLanguage)
         speechManager.configureElevenLabs(
             apiKey: config.elevenLabsAPIKey,
             voiceId: config.elevenLabsVoiceId
@@ -408,10 +410,10 @@ class SessionViewModel: ObservableObject {
             .components(separatedBy: CharacterSet.letters.inverted)
             .filter { !$0.isEmpty }
             .joined(separator: " ")
-        let names = ["claude", "cloud", "claud", "clod"]
-        let verbs = ["end", "stop", "encerrar", "encerra", "encerre"]
+        let names = ["claude", "cloud", "claud", "clod", "cláudio", "claudio", "cláudia", "claudia"]
+        let verbs = ["end", "stop", "encerrar", "encerra", "encerre", "parar", "pare", "para"]
         let words = t.split(separator: " ").map(String.init)
-        guard words.count <= 4, let first = words.first(where: { $0 != "hey" && $0 != "ok" && $0 != "okay" }),
+        guard words.count <= 4, let first = words.first(where: { !["hey", "ok", "okay", "ei", "oi"].contains($0) }),
               verbs.contains(first), let last = words.last else { return false }
         return names.contains(last)
     }
@@ -452,9 +454,9 @@ class SessionViewModel: ObservableObject {
         var variants = [String]()
         // Longest first, so "Mark's" isn't cut short at "Mark".
         if w == "mars" { variants += ["mars's", "mark's", "mar's", "mars'", "marks", "mark"] }
-        if w == "claude" { variants += ["claude's", "cloud's", "clouds", "cloud", "claud", "clod"] }
+        if w == "claude" { variants += ["claude's", "cloud's", "clouds", "cloud", "claud", "clod", "cláudio", "claudio", "cláudia", "claudia"] }
         variants.append(NSRegularExpression.escapedPattern(for: w))
-        let pattern = "^\\W*(?:(?:hey|hi|hay|okay|ok|yo)[\\s,]+)?(?:" + variants.joined(separator: "|") + ")\\b[\\s,.!?:;-]*"
+        let pattern = "^\\W*(?:(?:hey|hi|hay|okay|ok|yo|ei|eai|e aí|oi|olá|ola|fala)[\\s,]+)?(?:" + variants.joined(separator: "|") + ")\\b[\\s,.!?:;-]*"
         guard let re = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else { return nil }
         let ns = text as NSString
         guard let m = re.firstMatch(in: text, range: NSRange(location: 0, length: ns.length)) else { return nil }

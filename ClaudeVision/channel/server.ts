@@ -21,16 +21,19 @@ import {
   ListToolsRequestSchema,
   CallToolRequestSchema,
 } from '@modelcontextprotocol/sdk/types.js'
-import { readFileSync, writeFileSync, mkdirSync, statSync, copyFileSync, existsSync } from 'fs'
+import { readFileSync, writeFileSync, mkdirSync, statSync, copyFileSync, existsSync, readdirSync, unlinkSync } from 'fs'
 import { homedir, networkInterfaces } from 'os'
 import { join, extname, basename } from 'path'
 import type { ServerWebSocket } from 'bun'
 
 // ── Config ──────────────────────────────────────────────────────────────────
 const PORT = Number(process.env.VISIONCLAUDE_PORT ?? 18790)
-// Address to listen on. Default: all interfaces (LAN). On an always-on server,
-// set it to the machine's Tailscale IP so only your tailnet can reach it.
-const BIND_HOST = process.env.VISIONCLAUDE_HOST || '0.0.0.0'
+// Address to listen on. Default: 127.0.0.1 (fails closed, only this computer).
+// To reach it from the phone, set VISIONCLAUDE_HOST to the machine's Tailscale IP
+// (only your tailnet can reach it). Use 0.0.0.0 only on purpose.
+const BIND_HOST = process.env.VISIONCLAUDE_HOST || '127.0.0.1'
+// Privacy: delete inbox photos older than N days at startup (0 or unset = keep everything).
+const INBOX_KEEP_DAYS = Number(process.env.VISIONCLAUDE_INBOX_DAYS ?? 0)
 const STATE_DIR = join(homedir(), '.claude', 'channels', 'visionclaude')
 const INBOX_DIR = join(STATE_DIR, 'inbox')    // images from phone
 const OUTBOX_DIR = join(STATE_DIR, 'outbox')  // files from Claude
@@ -56,7 +59,7 @@ const ACTIVITY_WHERE = process.env.VISIONCLAUDE_ACTIVITY_WHERE || 'Glasses'
 // Load .env for ElevenLabs key
 try {
   for (const line of readFileSync(ENV_FILE, 'utf8').split('\n')) {
-    const m = line.match(/^(\w+)=(.*)$/)
+    const m = line.match(/^(ELEVENLABS_\w+)=(.*)$/)
     if (m && process.env[m[1]] === undefined) process.env[m[1]] = m[2]
   }
 } catch {}
@@ -249,7 +252,6 @@ mcp.setRequestHandler(ListToolsRequestSchema, async () => ({
         properties: {
           text: { type: 'string', description: 'The reply text' },
           reply_to: { type: 'string', description: 'Message ID to reply to (optional)' },
-          files: { type: 'array', items: { type: 'string' }, description: 'File paths to attach' },
         },
         required: ['text'],
       },
@@ -306,14 +308,7 @@ mcp.setRequestHandler(CallToolRequestSchema, async req => {
         // Generate TTS audio in parallel
         const audioPromise = generateTTS(text)
 
-        // Handle file attachments
-        const files = (args.files as string[] | undefined) ?? []
-        if (files[0]) {
-          mkdirSync(OUTBOX_DIR, { recursive: true })
-          const ext = extname(files[0]).toLowerCase()
-          const out = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}${ext}`
-          copyFileSync(files[0], join(OUTBOX_DIR, out))
-        }
+        // File attachments removed (security review A2): the tool no longer copies arbitrary files.
 
         const audioUrl = await audioPromise
         broadcast({ type: 'reply', id, text, audio_url: audioUrl })
@@ -558,39 +553,7 @@ Bun.serve({
       return Response.json({ activity: activityLog })
     }
 
-    // ── Send iMessage/SMS via AppleScript ──────────────────────────────
-    if (url.pathname === '/send-sms' && req.method === 'POST') {
-      if (!checkAuth(req)) return unauthorized()
-      try {
-        const body = await req.json() as { phone?: string; message?: string }
-        if (!body.phone || !body.message) {
-          return Response.json({ error: 'missing phone or message' }, { status: 400 })
-        }
-        // Support both phone numbers and email addresses (Apple ID)
-        const recipient = body.phone.includes('@')
-          ? body.phone.trim().replace(/[^A-Za-z0-9@._+-]/g, '')  // email — strip AppleScript-unsafe chars
-          : body.phone.replace(/[^0-9+]/g, '')  // phone — strip non-numeric
-        const msg = body.message.replace(/\\/g, '\\\\').replace(/"/g, '\\"') // escape for AppleScript
-        const script = `
-          tell application "Messages"
-            set targetService to 1st service whose service type = iMessage
-            set targetBuddy to buddy "${recipient}" of targetService
-            send "${msg}" to targetBuddy
-          end tell
-        `
-        const proc = Bun.spawn(['osascript', '-e', script], { stderr: 'pipe', stdout: 'pipe' })
-        const exitCode = await proc.exited
-        if (exitCode === 0) {
-          logActivity({ ts: new Date().toISOString(), direction: 'out', source: 'imessage', text: `→ ${recipient}: ${body.message.slice(0, 60)}` })
-          return Response.json({ ok: true, method: 'imessage' })
-        } else {
-          const stderr = await new Response(proc.stderr).text()
-          return Response.json({ ok: false, error: stderr.trim() || 'AppleScript failed' }, { status: 500 })
-        }
-      } catch (e) {
-        return Response.json({ error: String(e) }, { status: 500 })
-      }
-    }
+    // /send-sms (AppleScript) removed: security review A4.
 
     // ── CORS preflight ──────────────────────────────────────────────────
     if (req.method === 'OPTIONS') {
@@ -604,11 +567,15 @@ Bun.serve({
     }
 
     // ── Save ElevenLabs key ─────────────────────────────────────────────
+    // Disabled by default (security review A3). Set VISIONCLAUDE_ALLOW_TTS_CONFIG=1 to enable.
     if (url.pathname === '/config/tts' && req.method === 'POST') {
+      if (process.env.VISIONCLAUDE_ALLOW_TTS_CONFIG !== '1') return new Response('404', { status: 404 })
       if (!checkAuth(req)) return unauthorized()
       try {
         const body = await req.json() as { key?: string }
         if (!body.key) return Response.json({ error: 'missing key' }, { status: 400 })
+        // Only plain key characters: blocks line breaks that would inject other .env variables.
+        if (!/^[A-Za-z0-9_-]{8,200}$/.test(body.key)) return Response.json({ error: 'invalid key' }, { status: 400 })
         mkdirSync(STATE_DIR, { recursive: true })
         // Read existing .env, update or add ELEVENLABS_API_KEY
         let envContent = ''
@@ -692,11 +659,24 @@ log(`   Health:    http://localhost:${PORT}/health`)
 log(`   Upload:    POST http://localhost:${PORT}/upload`)
 log(`   TTS:       ${ELEVENLABS_KEY ? '✅ ElevenLabs configured' : '❌ No ElevenLabs key'}`)
 log(``)
-log(`   🔐 Channel Token: ${CHANNEL_TOKEN}`)
+log(`   🔐 Channel Token: stored in ${join(STATE_DIR, '.channel-token')} (not printed)`)
 log(`   Dashboard:  http://localhost:${PORT}`)
 log(`   Enter token in iOS app → Settings → Channel Token`)
 
-// Auto-open dashboard in default browser
-if (process.env.VISIONCLAUDE_NO_BROWSER !== '1') {
+// Delete old inbox photos (privacy, A7)
+if (INBOX_KEEP_DAYS > 0) {
+  try {
+    const cutoff = Date.now() - INBOX_KEEP_DAYS * 86_400_000
+    let n = 0
+    for (const f of readdirSync(INBOX_DIR)) {
+      const p = join(INBOX_DIR, f)
+      try { if (statSync(p).isFile() && statSync(p).mtimeMs < cutoff) { unlinkSync(p); n++ } } catch {}
+    }
+    log(`🧹 inbox: ${n} photo(s) older than ${INBOX_KEEP_DAYS} day(s) deleted`)
+  } catch {}
+}
+
+// Auto-open dashboard in default browser (macOS only; `open` does not exist elsewhere)
+if (process.platform === 'darwin' && process.env.VISIONCLAUDE_NO_BROWSER !== '1') {
   Bun.spawn(['open', `http://localhost:${PORT}`], { stdout: 'ignore', stderr: 'ignore' })
 }

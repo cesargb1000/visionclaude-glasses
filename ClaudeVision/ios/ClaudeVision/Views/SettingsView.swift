@@ -559,6 +559,14 @@ struct SettingsView: View {
                 }
             }
 
+            HStack(spacing: 14) {
+                settingIcon("globe", color: .green)
+                Picker("Language", selection: $config.speechLanguage) {
+                    Text("Português (Brasil)").tag("pt-BR")
+                    Text("English (US)").tag("en-US")
+                }
+            }
+
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 14) {
                     settingIcon("hand.tap", color: .green)

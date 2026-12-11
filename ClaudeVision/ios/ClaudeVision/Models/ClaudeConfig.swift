@@ -31,6 +31,8 @@ struct ClaudeConfig: Codable {
     /// Off by default: the capture button then stays only with Meta (photo/video).
     /// Takes effect the next time the glasses session starts.
     var glassesButtons: Bool = false
+    /// Language for speech recognition and the spoken reply (iOS locale id): "pt-BR" or "en-US".
+    var speechLanguage: String = "pt-BR"
 
     /// Host with whitespace, any scheme, path, or ":port" stripped, so a pasted
     /// "http://192.168.1.20:18790/" can't crash URL building.
@@ -148,5 +150,6 @@ extension ClaudeConfig {
         listenMode = try c.decodeIfPresent(String.self, forKey: .listenMode) ?? listenMode
         wakeWord = try c.decodeIfPresent(String.self, forKey: .wakeWord) ?? wakeWord
         glassesButtons = try c.decodeIfPresent(Bool.self, forKey: .glassesButtons) ?? glassesButtons
+        speechLanguage = try c.decodeIfPresent(String.self, forKey: .speechLanguage) ?? speechLanguage
     }
 }

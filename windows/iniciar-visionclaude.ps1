@@ -1,0 +1,100 @@
+# Inicia a sessao travada dos oculos (OS-154, modelo do 34 + ajustes do 23).
+# Rodar numa janela propria do Terminal, aberta a mao. NAO rodar dentro de "bws run".
+# Nao e rotina: nao agendar sem o "sim" do Cesar.
+# Uso: powershell -ExecutionPolicy Bypass -File C:\Ferramentas\visionclaude-glasses\windows\iniciar-visionclaude.ps1
+param([switch]$SoPreparar)  # -SoPreparar: gera arquivos e mostra o IP, sem abrir o Claude (para teste)
+$ErrorActionPreference = 'Stop'
+
+$sessao = 'C:\Ferramentas\visionclaude-session'
+$perfil = 'C:\Ferramentas\visionclaude-config'
+$estado = Join-Path $env:USERPROFILE '.claude\channels\visionclaude'
+$inbox  = Join-Path $estado 'inbox'
+$tokenArq = Join-Path $estado '.channel-token'
+$server = 'C:\Ferramentas\visionclaude-glasses\ClaudeVision\channel\server.ts'
+$dados  = 'C:\Ferramentas\visionclaude-glasses\DADOS-DO-IPHONE.txt'
+$porta  = 18790
+
+# 1) Bun
+$bun = $null
+$cmd = Get-Command bun -ErrorAction SilentlyContinue
+if ($cmd) { $bun = $cmd.Source }
+if (-not $bun) {
+  $achado = Get-ChildItem (Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Packages') -Recurse -Filter bun.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+  if ($achado) { $bun = $achado.FullName }
+}
+if (-not $bun) { throw 'Bun nao encontrado. Instale com: winget install Oven-sh.Bun' }
+
+# 2) IP e nome da Tailscale (o servidor escuta so nele; sem Tailscale, so neste computador)
+$ts = 'C:\Program Files\Tailscale\tailscale.exe'
+$ip = $null; $nome = $null
+if (Test-Path $ts) {
+  try { $ip = (& $ts ip -4 2>$null | Select-Object -First 1) } catch {}
+  try { $st = & $ts status --json 2>$null | ConvertFrom-Json; $nome = $st.Self.DNSName.TrimEnd('.') } catch {}
+}
+if ($ip) { $host_ = $ip } else { $host_ = '127.0.0.1'; Write-Host 'AVISO: Tailscale desligada ou nao achada. O servidor vai escutar so neste computador (127.0.0.1); o iPhone nao vai conseguir conectar.' -ForegroundColor Yellow }
+
+# 3) Token (cria se nao existir; mesmo formato do servidor: 32 caracteres hex)
+New-Item -ItemType Directory -Force $inbox | Out-Null
+if (-not (Test-Path $tokenArq) -or ((Get-Content $tokenArq -Raw).Trim().Length -lt 16)) {
+  $bytes = New-Object byte[] 16
+  [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+  [System.IO.File]::WriteAllText($tokenArq, (($bytes | ForEach-Object { $_.ToString('x2') }) -join ''))
+}
+# Arquivo so do Cesar com o que digitar no iPhone (token nao e impresso na tela)
+$token = (Get-Content $tokenArq -Raw).Trim()
+$texto = @(
+  'Dados para o app VisionClaude no iPhone (arquivo so seu, nao compartilhe)',
+  '',
+  "Host (em casa e fora, com Tailscale ligada no iPhone): $nome",
+  "IP da Tailscale deste PC: $ip   porta: $porta",
+  "Token: $token",
+  '',
+  'O iOS bloqueia IP 100.x em http; use o nome .ts.net no Host e no Away Host.'
+)
+Set-Content -Path $dados -Value $texto -Encoding UTF8
+& icacls $dados /inheritance:r /grant:r "$($env:USERNAME):(F)" | Out-Null
+
+# 4) .mcp.json da sessao, gerado com o IP e o caminho do bun deste PC
+$mcp = [ordered]@{ mcpServers = [ordered]@{ visionclaude = [ordered]@{
+  command = $bun
+  args = @($server)
+  env = [ordered]@{
+    VISIONCLAUDE_HOST = $host_
+    VISIONCLAUDE_PORT = "$porta"
+    VISIONCLAUDE_NO_BROWSER = '1'
+    VISIONCLAUDE_TZ = 'America/Sao_Paulo'
+    VISIONCLAUDE_INBOX_DAYS = '7'
+    USERPROFILE = $env:USERPROFILE
+  } } } }
+$mcp | ConvertTo-Json -Depth 6 | Set-Content -Path (Join-Path $sessao '.mcp.json') -Encoding UTF8
+
+# 5) Ambiente da sessao travada
+# Perfil separado do Claude Code: sem os MCPs, plugins, skills, ganchos, CLAUDE.md e memoria do Cesar.
+$env:CLAUDE_CONFIG_DIR = $perfil
+$env:ENABLE_CLAUDEAI_MCP_SERVERS = 'false'
+$env:CLAUDE_CODE_MCP_ALLOWLIST_ENV = '1'
+$env:ENABLE_TOOL_SEARCH = 'false'
+$env:CLAUDE_CODE_DISABLE_AUTO_MEMORY = '1'
+Remove-Item Env:ANTHROPIC_API_KEY -ErrorAction SilentlyContinue
+Remove-Item Env:ANTHROPIC_AUTH_TOKEN -ErrorAction SilentlyContinue
+Remove-Item Env:CLAUDE_CODE_OAUTH_TOKEN -ErrorAction SilentlyContinue
+
+Write-Host ''
+Write-Host "Servidor dos oculos: http://${host_}:$porta   (painel: http://localhost:$porta)" -ForegroundColor Green
+if ($nome) { Write-Host "Nome para o iPhone: $nome" }
+Write-Host "Token e dados do iPhone: $dados (abra esse arquivo; o token nao aparece aqui)"
+Write-Host 'Na abertura, responda "I am using this for local development" (aviso do canal de desenvolvimento).'
+Write-Host ''
+
+if ($SoPreparar) { Write-Host 'Modo -SoPreparar: Claude nao foi aberto.'; return }
+Set-Location $sessao
+
+# --tools: so Read e WebSearch entre as ferramentas internas.
+# --add-dir: leitura so da pasta das fotos dos oculos.
+# --disable-slash-commands: sem skills nem comandos.
+& claude --model sonnet `
+  --permission-mode dontAsk `
+  --tools "Read,WebSearch" `
+  --add-dir $inbox `
+  --disable-slash-commands `
+  --dangerously-load-development-channels server:visionclaude
