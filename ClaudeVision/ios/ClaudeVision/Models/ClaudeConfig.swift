@@ -25,8 +25,12 @@ struct ClaudeConfig: Codable {
     /// "always": every sentence is sent. "wake": only sentences starting with
     /// "Hey Claude" (or the wake word), right after a glasses button press, or as
     /// a quick follow-up to a reply.
-    var listenMode: String = "always"
+    var listenMode: String = "wake"
     var wakeWord: String = "Claude"
+    /// Use the glasses' capture button / touchpad / action button to talk to Claude.
+    /// Off by default: the capture button then stays only with Meta (photo/video).
+    /// Takes effect the next time the glasses session starts.
+    var glassesButtons: Bool = false
 
     /// Host with whitespace, any scheme, path, or ":port" stripped, so a pasted
     /// "http://192.168.1.20:18790/" can't crash URL building.
@@ -143,5 +147,6 @@ extension ClaudeConfig {
         homeAssistantVoice = try c.decodeIfPresent(String.self, forKey: .homeAssistantVoice) ?? homeAssistantVoice
         listenMode = try c.decodeIfPresent(String.self, forKey: .listenMode) ?? listenMode
         wakeWord = try c.decodeIfPresent(String.self, forKey: .wakeWord) ?? wakeWord
+        glassesButtons = try c.decodeIfPresent(Bool.self, forKey: .glassesButtons) ?? glassesButtons
     }
 }

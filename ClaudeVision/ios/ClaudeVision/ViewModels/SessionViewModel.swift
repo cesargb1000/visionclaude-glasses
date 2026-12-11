@@ -32,6 +32,7 @@ class SessionViewModel: ObservableObject {
             speechManager.setVoice(config.elevenLabsVoiceId)
             speechManager.configureHomeAssistantVoice(baseURL: config.homeAssistantBaseURL, engineId: config.homeAssistantVoice)
             applyFilmingMode()
+            rayBanManager.buttonsEnabled = config.glassesButtons
             config.save()
         }
     }
@@ -69,6 +70,7 @@ class SessionViewModel: ObservableObject {
     init(config: ClaudeConfig = ClaudeConfig.load()) {
         self.config = config
         self.bridge = ClaudeBridge(config: config)
+        rayBanManager.buttonsEnabled = config.glassesButtons
         setupBindings()
         setupBridgeCallbacks()
         setupCodeDetection()
@@ -210,6 +212,7 @@ class SessionViewModel: ObservableObject {
 
     func connect() async {
         errorMessage = nil
+        endedByVoice = false
         guard config.anyHostIsUsable else {
             errorMessage = config.hostProblem
             return
@@ -297,6 +300,7 @@ class SessionViewModel: ObservableObject {
     // MARK: - Voice
 
     func toggleListening() {
+        endedByVoice = false
         if state == .standby {
             talkPressed("screen")
             return
@@ -377,6 +381,7 @@ class SessionViewModel: ObservableObject {
     /// fresh, and send whatever is said next (until a pause), no wake word needed.
     func talkPressed(_ source: String) {
         guard isConnected else { return }
+        endedByVoice = false
         print("[Session] Talk pressed (\(source))")
         if speechManager.isSpeaking { speechManager.stopSpeaking() }
         speechManager.playEarcon(up: true)
@@ -398,6 +403,36 @@ class SessionViewModel: ObservableObject {
         } else {
             talkPressed(source)
         }
+    }
+
+    /// True after the voice command "End Claude": mic stays off and the audio session is
+    /// released (so music returns to normal quality) until the user turns the mic on again.
+    private var endedByVoice = false
+
+    /// "End Claude" / "Stop Claude" / "Encerrar Claude" (with or without "Hey").
+    static func isEndCommand(_ text: String) -> Bool {
+        let t = text.lowercased()
+            .components(separatedBy: CharacterSet.letters.inverted)
+            .filter { !$0.isEmpty }
+            .joined(separator: " ")
+        let names = ["claude", "cloud", "claud", "clod"]
+        let verbs = ["end", "stop", "encerrar", "encerra", "encerre"]
+        let words = t.split(separator: " ").map(String.init)
+        guard words.count <= 4, let first = words.first(where: { $0 != "hey" && $0 != "ok" && $0 != "okay" }),
+              verbs.contains(first), let last = words.last else { return false }
+        return names.contains(last)
+    }
+
+    /// Stops the mic and releases the audio session so other apps (music) get normal audio back.
+    func endClaude() {
+        print("[Session] End Claude command")
+        endedByVoice = true
+        armTimer?.invalidate()
+        armed = false
+        speechManager.stopSpeaking()
+        speechManager.shutdownMic()
+        AudioSessionManager.shared.deactivate()
+        state = .idle
     }
 
     private func gate(_ text: String) -> String? {
@@ -435,6 +470,7 @@ class SessionViewModel: ObservableObject {
     }
 
     func startListening() {
+        guard !endedByVoice else { return }
         if speechManager.isSpeaking {
             speechManager.stopSpeaking()
         }
@@ -511,6 +547,10 @@ class SessionViewModel: ObservableObject {
         speechManager.onSpeechPause = { [weak self] text in
             Task { @MainActor in
                 guard let self else { return }
+                if Self.isEndCommand(text) {
+                    self.endClaude()
+                    return
+                }
                 if let send = self.gate(text) {
                     self.armTimer?.invalidate()
                     self.armed = false

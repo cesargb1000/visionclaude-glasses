@@ -559,6 +559,16 @@ struct SettingsView: View {
                 }
             }
 
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 14) {
+                    settingIcon("hand.tap", color: .green)
+                    Toggle("Glasses buttons talk to Claude", isOn: $config.glassesButtons)
+                }
+                Text("Off: the capture button stays only with Meta (photo/video). Claude starts with \"Hey Claude\" and stops with \"End Claude\". Reconnect the glasses after changing.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
             if config.listenMode == "wake" {
                 HStack(spacing: 14) {
                     settingIcon("text.bubble", color: .green)

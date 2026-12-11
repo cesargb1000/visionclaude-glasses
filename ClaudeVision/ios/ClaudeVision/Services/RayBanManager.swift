@@ -39,6 +39,9 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
     var onTalkPressed: ((String) -> Void)?
     /// Called when the capture button is double-pressed: look (camera) and listen.
     var onLookPressed: ((String) -> Void)?
+    /// When false (default) the app does not ask for the glasses' buttons, so the
+    /// capture button keeps doing only Meta's photo/video.
+    var buttonsEnabled = false
     /// The camera only runs on demand (double press, or a request that needs to see).
     @Published private(set) var cameraOn = false
     private var framesSinceStart = 0
@@ -446,6 +449,10 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
 
     /// Experimental in DAT 1.1: button and touchpad events from the glasses.
     private func startInputs(_ session: DeviceSession) {
+        guard buttonsEnabled else {
+            print("[RayBan] Inputs: glasses buttons off (capture button stays with Meta)")
+            return
+        }
         guard inputs == nil else { return }
         do {
             let config = InputsConfiguration(sources: [.captouch, .captureButton, .actionButton], consumeBack: false)
