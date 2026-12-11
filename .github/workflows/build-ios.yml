@@ -4,6 +4,9 @@ name: Build iOS (unsigned IPA)
 on:
   workflow_dispatch:
     inputs:
+      runner:
+        description: "Runner (macos-26 ou macos-26-intel se a fila estiver lotada)"
+        default: "macos-26"
       bundle_id:
         description: "Bundle ID (placeholder; o Sideloadly pode trocar)"
         default: "com.example.visionclaude"
@@ -17,7 +20,7 @@ on:
 
 jobs:
   build:
-    runs-on: macos-26
+    runs-on: ${{ github.event.inputs.runner || 'macos-26' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
