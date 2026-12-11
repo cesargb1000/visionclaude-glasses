@@ -1,0 +1,75 @@
+name: Build iOS (unsigned IPA)
+
+# Gera o app iOS sem assinatura (.ipa) para ser assinado depois (ex.: Sideloadly com Apple ID gratis).
+on:
+  workflow_dispatch:
+    inputs:
+      bundle_id:
+        description: "Bundle ID (placeholder; o Sideloadly pode trocar)"
+        default: "com.example.visionclaude"
+      team_id:
+        description: "Team ID para o campo MWDAT/TeamID (opcional, deixe vazio se nao souber)"
+        default: ""
+  push:
+    branches: [main, master]
+    paths-ignore:
+      - "**.md"
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Selecionar Xcode 26.4 ou mais novo
+        run: |
+          ls -d /Applications/Xcode*.app || true
+          BEST=""
+          for X in $(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V); do
+            V=$(basename "$X" .app | sed 's/Xcode_//' | sed 's/_.*//')
+            MINOR=$(echo "$V" | cut -d. -f2); MINOR=${MINOR:-0}
+            if [ "${V%%.*}" -gt 26 ] || { [ "${V%%.*}" -eq 26 ] && [ "$MINOR" -ge 4 ]; }; then BEST="$X"; fi
+          done
+          if [ -z "$BEST" ]; then echo "Nenhum Xcode 26.4+ no runner"; exit 1; fi
+          echo "Usando $BEST"
+          sudo xcode-select -s "$BEST/Contents/Developer"
+          xcodebuild -version
+
+      - name: Instalar XcodeGen
+        run: brew install xcodegen
+
+      - name: Gerar o projeto
+        working-directory: ClaudeVision/ios
+        run: xcodegen generate
+
+      - name: Compilar (iphoneos, Release, sem assinatura)
+        working-directory: ClaudeVision/ios
+        env:
+          BUNDLE_ID: ${{ github.event.inputs.bundle_id || 'com.example.visionclaude' }}
+          TEAM_ID: ${{ github.event.inputs.team_id || '' }}
+        run: |
+          set -o pipefail
+          xcodebuild -project ClaudeVision.xcodeproj -scheme ClaudeVision \
+            -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/dd" \
+            PRODUCT_BUNDLE_IDENTIFIER="$BUNDLE_ID" \
+            DEVELOPMENT_TEAM="$TEAM_ID" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build | tee "$RUNNER_TEMP/build.log" | tail -n 60
+
+      - name: Empacotar .ipa
+        run: |
+          APP=$(find "$RUNNER_TEMP/dd/Build/Products/Release-iphoneos" -maxdepth 1 -name "*.app" | head -1)
+          echo "App: $APP"
+          rm -rf "$RUNNER_TEMP/ipa" && mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          cp -R "$APP" "$RUNNER_TEMP/ipa/Payload/"
+          (cd "$RUNNER_TEMP/ipa" && zip -qry VisionClaude.ipa Payload)
+          mkdir -p out && mv "$RUNNER_TEMP/ipa/VisionClaude.ipa" out/
+          ls -l out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VisionClaude-ipa
+          path: out/VisionClaude.ipa
+          if-no-files-found: error
