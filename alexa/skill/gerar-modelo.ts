@@ -14,6 +14,8 @@ const novas = Object.entries(QUESTION_INTENTS)
 // A Alexa recusa a mesma frase em duas intents: tira da PerguntarIntent as aberturas que ja tem intent propria.
 const usadas = new Set(Object.values(SPOKEN).map(w => `${w} {pergunta}`))
 for (const i of fixas) if (i.name === 'PerguntarIntent') i.samples = i.samples.filter((s: string) => !usadas.has(s))
-lm.intents = [...fixas, ...novas]
+// Sem a FallbackIntent: com ela, perguntas validas ('pergunte ao Bolt se vai chover') caiam em 'Nao entendi'.
+// Sem ela, a Alexa manda tudo para a intent de pergunta mais proxima, que e o que se quer aqui.
+lm.intents = [...fixas.filter((i: any) => i.name !== 'AMAZON.FallbackIntent'), ...novas]
 writeFileSync(arq, JSON.stringify(m, null, 2) + '\n')
 console.log('intents:', lm.intents.length)
