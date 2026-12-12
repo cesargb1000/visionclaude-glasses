@@ -1,0 +1,24 @@
+# Worker da Alexa (OS-154f). NAO publicar sem o "sim" do Cesar (primeira exposicao publica).
+# Segredos (nunca neste arquivo): wrangler secret put ALEXA_SKILL_ID / ALEXA_USER_ID / BRIDGE_TOKEN
+name = "claude-alexa"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# Parecer 34 (1.4): sem log da Cloudflare com texto. Observability desligada; sem Tail Worker, sem Logpush.
+[observability]
+enabled = false
+
+[[durable_objects.bindings]]
+name = "BROKER"
+class_name = "Broker"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Broker"]
+
+# Botao de panico: mude para "1" no painel (Settings > Variables) e todo pedido responde "desligado".
+[vars]
+DESLIGADO = "0"
+# "1" so por alguns minutos, para descobrir o user ID (LEIA-ME-ALEXA.md, passo do cadastro). Depois volta para "0".
+CADASTRO = "0"

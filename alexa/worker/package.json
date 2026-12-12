@@ -1,0 +1,15 @@
+{
+  "name": "claude-alexa-worker",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "test": "bun test test",
+    "dev": "wrangler dev",
+    "deploy": "echo NAO PUBLICAR sem o sim do Cesar && exit 1"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0",
+    "@cloudflare/workers-types": "^4.0.0"
+  }
+}

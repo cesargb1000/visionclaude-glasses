@@ -1,0 +1,40 @@
+{
+  "manifest": {
+    "manifestVersion": "1.0",
+    "publishingInformation": {
+      "locales": {
+        "pt-BR": {
+          "name": "Claude",
+          "summary": "Pergunte ao Claude pela caixa de som.",
+          "description": "Skill de uso pessoal, em desenvolvimento, que leva a pergunta falada para o Claude e fala a resposta.",
+          "examplePhrases": [
+            "Alexa, pergunte ao Claude quero saber que dia é hoje",
+            "Alexa, peça ao Claude para me explicar o que é inflação",
+            "Alexa, abrir Claude"
+          ],
+          "keywords": ["assistente", "perguntas"]
+        }
+      },
+      "isAvailableWorldwide": false,
+      "distributionCountries": ["BR"],
+      "testingInstructions": "Uso pessoal em modo de desenvolvimento; nao sera publicada.",
+      "category": "ORGANIZERS_AND_ASSISTANTS"
+    },
+    "apis": {
+      "custom": {
+        "endpoint": {
+          "uri": "https://SEU-WORKER.SEU-SUBDOMINIO.workers.dev/alexa",
+          "sslCertificateType": "Wildcard"
+        }
+      }
+    },
+    "privacyAndCompliance": {
+      "allowsPurchases": false,
+      "usesPersonalInfo": false,
+      "isChildDirected": false,
+      "isExportCompliant": true,
+      "containsAds": false
+    },
+    "permissions": []
+  }
+}

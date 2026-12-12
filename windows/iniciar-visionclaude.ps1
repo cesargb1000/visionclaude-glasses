@@ -66,6 +66,14 @@ $mcp = [ordered]@{ mcpServers = [ordered]@{ visionclaude = [ordered]@{
     VISIONCLAUDE_INBOX_DAYS = '7'
     USERPROFILE = $env:USERPROFILE
   } } } }
+# OS-154f: se a configuracao da Alexa tem "activityDb", os oculos tambem gravam nesse registro compartilhado (where_ = Glasses).
+$confAlexa = Join-Path $env:USERPROFILE '.claude\channels\visionclaude-alexa\alexa-config.json'
+if (Test-Path $confAlexa) {
+  try {
+    $ca = Get-Content $confAlexa -Raw | ConvertFrom-Json
+    if ($ca.activityDb) { $mcp.mcpServers.visionclaude.env['VISIONCLAUDE_ACTIVITY_DB'] = [string]$ca.activityDb }
+  } catch {}
+}
 [IO.File]::WriteAllText((Join-Path $sessao '.mcp.json'), ($mcp | ConvertTo-Json -Depth 6), (New-Object System.Text.UTF8Encoding($false)))
 
 # 5) Ambiente da sessao travada

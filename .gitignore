@@ -43,3 +43,10 @@ xcuserdata/
 *.log
 *.tsbuildinfo
 DADOS-DO-IPHONE.txt
+
+# Alexa (OS-154f): nada de segredo ou configuracao pessoal no repositorio
+alexa-config.json
+.bridge-token
+ultima-voz.txt
+alexa/worker/.dev.vars
+alexa/worker/.wrangler/

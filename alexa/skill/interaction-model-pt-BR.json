@@ -1,0 +1,57 @@
+{
+  "interactionModel": {
+    "languageModel": {
+      "invocationName": "claude",
+      "intents": [
+        { "name": "AMAZON.CancelIntent", "samples": [] },
+        { "name": "AMAZON.HelpIntent", "samples": [] },
+        { "name": "AMAZON.StopIntent", "samples": [] },
+        { "name": "AMAZON.FallbackIntent", "samples": [] },
+        { "name": "AMAZON.NavigateHomeIntent", "samples": [] },
+        {
+          "name": "PerguntarIntent",
+          "slots": [
+            { "name": "pergunta", "type": "AMAZON.SearchQuery" }
+          ],
+          "samples": [
+            "quero saber {pergunta}",
+            "me diga {pergunta}",
+            "me responda {pergunta}",
+            "me explique {pergunta}",
+            "me fale sobre {pergunta}",
+            "me conte {pergunta}",
+            "pesquise {pergunta}",
+            "procure {pergunta}",
+            "pergunta {pergunta}",
+            "responda {pergunta}",
+            "eu quero saber {pergunta}",
+            "diga {pergunta}",
+            "explique {pergunta}",
+            "o que voce sabe sobre {pergunta}",
+            "me ajude com {pergunta}",
+            "preciso saber {pergunta}"
+          ]
+        },
+        {
+          "name": "ContinuarIntent",
+          "slots": [],
+          "samples": [
+            "e ai",
+            "e aí",
+            "e então",
+            "e entao",
+            "qual a resposta",
+            "qual é a resposta",
+            "ja pensou",
+            "já pensou",
+            "pode falar",
+            "terminou",
+            "e a resposta",
+            "pode responder"
+          ]
+        }
+      ],
+      "types": []
+    }
+  }
+}
