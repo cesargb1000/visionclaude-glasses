@@ -11,6 +11,9 @@ const fixas = lm.intents.filter((i: any) => !i.name.startsWith('Q_') && !i.name.
 const novas = Object.entries(QUESTION_INTENTS)
   .filter(([n]) => n !== 'PerguntarIntent')
   .map(([n, w]) => ({ name: n, slots: [{ name: 'pergunta', type: 'AMAZON.SearchQuery' }], samples: [`${w} {pergunta}`] }))
+// A Alexa recusa a mesma frase em duas intents: tira da PerguntarIntent as aberturas que ja tem intent propria.
+const usadas = new Set(Object.values(QUESTION_INTENTS).filter(Boolean).map(w => `${w} {pergunta}`))
+for (const i of fixas) if (i.name === 'PerguntarIntent') i.samples = i.samples.filter((s: string) => !usadas.has(s))
 lm.intents = [...fixas, ...novas]
 writeFileSync(arq, JSON.stringify(m, null, 2) + '\n')
 console.log('intents:', lm.intents.length)

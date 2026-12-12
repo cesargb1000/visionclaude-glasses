@@ -33,18 +33,11 @@
           ],
           "samples": [
             "quero saber {pergunta}",
-            "me diga {pergunta}",
             "me responda {pergunta}",
-            "me explique {pergunta}",
             "me fale sobre {pergunta}",
-            "me conte {pergunta}",
-            "pesquise {pergunta}",
-            "procure {pergunta}",
             "pergunta {pergunta}",
             "responda {pergunta}",
             "eu quero saber {pergunta}",
-            "diga {pergunta}",
-            "explique {pergunta}",
             "o que voce sabe sobre {pergunta}",
             "me ajude com {pergunta}",
             "preciso saber {pergunta}"
