@@ -22,7 +22,18 @@ $vsUrl  = 'http://127.0.0.1:3900'
 $vozPC  = $false
 $vsVoz  = '52129167'   # voz "Jarvis RogerioM" (narrador LibriVox, dominio publico, pt-BR), escolhida pelo Cesar em 12/12/2026; recriada na versao 0.6.1 (id novo)
 function Test-VoiceStudio { try { (Invoke-RestMethod -Uri "$vsUrl/health" -TimeoutSec 3).status -eq 'ok' } catch { $false } }
-if (Test-Path $vsCli) {
+# Voz Azure (pt-BR-AntonioNeural): se a chave foi salva (windows\salvar-chave-azure.ps1), usa ela e NAO liga o VoiceStudio.
+# A chave fica so neste arquivo (acesso so do dono); o servidor le o arquivo, ela nunca vai para o .mcp.json nem para a tela.
+$azKeyArq = Join-Path $estado '.azure-speech-key'
+$azRegArq = Join-Path $estado '.azure-speech-region'
+$usaAzure = Test-Path $azKeyArq
+$azRegiao = 'brazilsouth'
+if ($usaAzure) {
+  if (Test-Path $azRegArq) { $r = (Get-Content $azRegArq -Raw).Trim(); if ($r -match '^[a-z0-9-]{3,30}$') { $azRegiao = $r } }
+  & icacls $azKeyArq /inheritance:r /grant:r "$($env:USERNAME):(F)" | Out-Null
+  Write-Host "Voz do PC: Azure (pt-BR-AntonioNeural, regiao $azRegiao). VoiceStudio nao sera ligado." -ForegroundColor Green
+}
+if (-not $usaAzure -and (Test-Path $vsCli)) {
   if (-not (Test-VoiceStudio)) {
     Write-Host 'Ligando o VoiceStudio (voz do PC)...'
     # Qualquer comando que precisa do motor sobe o VoiceStudio em segundo plano (so neste computador).
@@ -94,7 +105,11 @@ $mcp = [ordered]@{ mcpServers = [ordered]@{ visionclaude = [ordered]@{
     VISIONCLAUDE_INBOX_DAYS = '7'
     USERPROFILE = $env:USERPROFILE
   } } } }
-if ($vozPC) {
+if ($usaAzure) {
+  $mcp.mcpServers.visionclaude.env['VISIONCLAUDE_TTS_PROVIDER'] = 'azure'
+  $mcp.mcpServers.visionclaude.env['VISIONCLAUDE_AZURE_REGION'] = $azRegiao
+  $mcp.mcpServers.visionclaude.env['VISIONCLAUDE_AZURE_VOICE'] = 'pt-BR-AntonioNeural'
+} elseif ($vozPC) {
   $mcp.mcpServers.visionclaude.env['VISIONCLAUDE_TTS_URL'] = $vsUrl
   $mcp.mcpServers.visionclaude.env['VISIONCLAUDE_TTS_LANG'] = 'pt-BR'
   $mcp.mcpServers.visionclaude.env['VISIONCLAUDE_TTS_VOICE'] = $vsVoz

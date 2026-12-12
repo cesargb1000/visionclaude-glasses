@@ -217,8 +217,63 @@ const LOCAL_TTS_LANG = process.env.VISIONCLAUDE_TTS_LANG || 'pt-BR'
 const LOCAL_TTS_TIMEOUT_MS = Number(process.env.VISIONCLAUDE_TTS_TIMEOUT_MS ?? 8000)
 const LOCAL_TTS_FORMAT = 'mp3_44100_128'
 
+// ── Azure Speech (neural voice, free tier F0). VISIONCLAUDE_TTS_PROVIDER=azure ──
+// The key is read from a file (never from the command line, never logged): by default
+// <state dir>/.azure-speech-key, see windows\salvar-chave-azure.ps1.
+const TTS_PROVIDER_ENV = (process.env.VISIONCLAUDE_TTS_PROVIDER ?? '').trim().toLowerCase()
+const AZURE_REGION = /^[a-z0-9-]{3,30}$/.test(process.env.VISIONCLAUDE_AZURE_REGION ?? '') ? process.env.VISIONCLAUDE_AZURE_REGION! : ''
+const AZURE_VOICE = /^[A-Za-z0-9-]{3,60}$/.test(process.env.VISIONCLAUDE_AZURE_VOICE ?? '') ? process.env.VISIONCLAUDE_AZURE_VOICE! : 'pt-BR-AntonioNeural'
+const AZURE_KEY_FILE = process.env.VISIONCLAUDE_AZURE_KEY_FILE || join(STATE_DIR, '.azure-speech-key')
+// Test only: a loopback fake of the Azure endpoint.
+const AZURE_TEST_URL = loopbackTtsUrl(process.env.VISIONCLAUDE_AZURE_TEST_URL ?? '')
+function readAzureKey(): string {
+  try { return readFileSync(AZURE_KEY_FILE, 'utf8').trim() } catch { return '' }
+}
+const AZURE_READY = TTS_PROVIDER_ENV === 'azure' && !!AZURE_REGION && !!readAzureKey()
+if (TTS_PROVIDER_ENV === 'azure' && !AZURE_READY) {
+  process.stderr.write('[visionclaude] Azure voice off: needs VISIONCLAUDE_AZURE_REGION and the key file (.azure-speech-key); the app will use the iPhone voice\n')
+}
+/** Which engine answers POST /tts: 'azure', 'local' (VoiceStudio) or '' (none: the app speaks with the iPhone voice). */
+const TTS_PROVIDER: '' | 'azure' | 'local' = TTS_PROVIDER_ENV === 'azure' ? (AZURE_READY ? 'azure' : '') : (LOCAL_TTS_URL ? 'local' : '')
+
+function xmlEscape(t: string): string {
+  return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;')
+}
+
+async function synthesizeAzure(text: string, timeoutMs: number): Promise<Buffer | undefined> {
+  const key = readAzureKey()
+  if (!key || !AZURE_REGION) return undefined
+  const started = Date.now()
+  const url = AZURE_TEST_URL ? `${AZURE_TEST_URL}/cognitiveservices/v1` : `https://${AZURE_REGION}.tts.speech.microsoft.com/cognitiveservices/v1`
+  const ssml = `<speak version='1.0' xml:lang='pt-BR'><voice xml:lang='pt-BR' name='${AZURE_VOICE}'>${xmlEscape(text.slice(0, 2000))}</voice></speak>`
+  try {
+    const resp = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/ssml+xml',
+        'X-Microsoft-OutputFormat': 'audio-24khz-48kbitrate-mono-mp3',
+        'Ocp-Apim-Subscription-Key': key,
+        'User-Agent': 'visionclaude',
+      },
+      body: ssml,
+      signal: AbortSignal.timeout(timeoutMs),
+    })
+    if (!resp.ok) {
+      log(`Azure TTS error: ${resp.status}`)
+      return undefined
+    }
+    const buf = Buffer.from(await resp.arrayBuffer())
+    log(`Azure TTS ok: ${buf.length} bytes in ${Date.now() - started} ms`)
+    return buf.length > 500 ? buf : undefined
+  } catch (e) {
+    log(`Azure TTS failed or too slow (> ${timeoutMs} ms)`)
+    return undefined
+  }
+}
+
 async function synthesizeLocal(text: string, timeoutMs = LOCAL_TTS_TIMEOUT_MS): Promise<Buffer | undefined> {
-  if (!LOCAL_TTS_URL) return undefined
+  if (TTS_PROVIDER === 'azure') return synthesizeAzure(text, timeoutMs)
+  if (!LOCAL_TTS_URL || TTS_PROVIDER !== 'local') return undefined
   const started = Date.now()
   try {
     const resp = await fetch(
@@ -245,8 +300,8 @@ async function synthesizeLocal(text: string, timeoutMs = LOCAL_TTS_TIMEOUT_MS): 
 
 // ── ElevenLabs TTS ──────────────────────────────────────────────────────────
 async function generateTTS(text: string): Promise<string | undefined> {
-  if (LOCAL_TTS_URL) {
-    // Local voice: the app asks POST /tts one sentence at a time (first audio sooner, a failed
+  if (TTS_PROVIDER) {
+    // PC voice (Azure or VoiceStudio): the app asks POST /tts one sentence at a time (first audio sooner, a failed
     // sentence falls back to the iPhone voice alone). Never falls through to a paid service.
     return '/tts'
   }
@@ -544,8 +599,8 @@ Bun.serve({
         status: 'ok',
         mode: 'channel',
         clients: clients.size,
-        tts: !!ELEVENLABS_KEY || !!LOCAL_TTS_URL,
-        tts_engine: LOCAL_TTS_URL ? 'local' : ELEVENLABS_KEY ? 'elevenlabs' : 'none',
+        tts: !!ELEVENLABS_KEY || !!TTS_PROVIDER,
+        tts_engine: TTS_PROVIDER || (ELEVENLABS_KEY ? 'elevenlabs' : 'none'),
         auth: 'required',
       })
     }
@@ -553,7 +608,7 @@ Bun.serve({
     // ── POST /tts {text} → audio/mpeg (local VoiceStudio), token required ──
     if (url.pathname === '/tts' && req.method === 'POST') {
       if (!checkAuth(req)) return unauthorized()
-      if (!LOCAL_TTS_URL) return Response.json({ error: 'local tts not configured' }, { status: 404 })
+      if (!TTS_PROVIDER) return Response.json({ error: 'pc tts not configured' }, { status: 404 })
       if (Number(req.headers.get('content-length') ?? 0) > 20_000) return Response.json({ error: 'body too large' }, { status: 413 })
       let body: { text?: string } = {}
       try { body = await req.json() } catch { /* empty */ }
@@ -770,7 +825,7 @@ log(`🚀 VisionClaude channel running on http://${BIND_HOST}:${PORT}`)
 log(`   WebSocket: ws://localhost:${PORT}/ws`)
 log(`   Health:    http://localhost:${PORT}/health`)
 log(`   Upload:    POST http://localhost:${PORT}/upload`)
-log(`   TTS:       ${LOCAL_TTS_URL ? '✅ local voice (VoiceStudio, loopback)' : ELEVENLABS_KEY ? '✅ ElevenLabs configured' : '— no PC voice (the app uses the iPhone voice)'}`)
+log(`   TTS:       ${TTS_PROVIDER === 'azure' ? `✅ Azure voice (${AZURE_VOICE}, ${AZURE_REGION})` : TTS_PROVIDER === 'local' ? '✅ local voice (VoiceStudio, loopback)' : ELEVENLABS_KEY ? '✅ ElevenLabs configured' : '— no PC voice (the app uses the iPhone voice)'}`)
 log(``)
 log(`   🔐 Channel Token: stored in ${join(STATE_DIR, '.channel-token')} (not printed)`)
 log(`   Dashboard:  http://localhost:${PORT}`)
