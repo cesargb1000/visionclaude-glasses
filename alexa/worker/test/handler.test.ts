@@ -79,7 +79,7 @@ describe('porta de entrada', () => {
 describe('conversa', () => {
   test('LaunchRequest, Stop, Help nao acordam o PC', async () => {
     const { deps, asked } = mk()
-    expect(await speech(await post(deps, makeBody({ type: 'LaunchRequest' })))).toContain('Pode perguntar')
+    expect(await speech(await post(deps, makeBody({ type: 'LaunchRequest' })))).toContain('Pode falar')
     expect(await speech(await post(deps, makeBody({ intent: 'AMAZON.StopIntent' })))).toBe('Até logo.')
     expect(await speech(await post(deps, makeBody({ intent: 'AMAZON.HelpIntent' })))).toContain('fazer a pergunta')
     expect(asked.length).toBe(0)

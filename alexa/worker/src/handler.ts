@@ -81,7 +81,7 @@ export async function handleAlexa(req: Request, env: Env, d: Deps): Promise<Resp
   if (env.DESLIGADO === '1') return speechResponse(FALAS.desligado, true)
 
   if (type === 'LaunchRequest') {
-    return speechResponse('Pode perguntar.', false, 'Qual é a sua pergunta?')
+    return speechResponse('Oi, César. Pode falar.', false, 'Pode falar, estou ouvindo.')
   }
   if (type !== 'IntentRequest') return bad()
 
