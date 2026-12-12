@@ -625,7 +625,10 @@ Bun.serve({
       const text = String(body.text ?? '').trim()
       if (!text) return Response.json({ error: 'text required' }, { status: 400 })
       if (text.length > 5000) return Response.json({ error: 'text too long (max 5000 characters)' }, { status: 413 })
+      const t0 = Date.now()
       const buf = await synthesizeLocal(text, LOCAL_TTS_TIMEOUT_MS)
+      // Log without token or text: just whether the phone asked, the outcome, size and time.
+      log(`/tts ${buf ? 200 : 502} ${buf ? buf.length : 0} bytes in ${Date.now() - t0} ms (${text.length} chars)`)
       if (!buf) return Response.json({ error: 'tts failed' }, { status: 502 })
       return new Response(buf, { headers: { 'content-type': 'audio/mpeg', 'content-length': String(buf.length) } })
     }
