@@ -221,7 +221,7 @@ const LOCAL_TTS_FORMAT = 'mp3_44100_128'
 // The key is read from a file (never from the command line, never logged): by default
 // <state dir>/.azure-speech-key, see windows\salvar-chave-azure.ps1.
 const TTS_PROVIDER_ENV = (process.env.VISIONCLAUDE_TTS_PROVIDER ?? '').trim().toLowerCase()
-const AZURE_REGION = /^[a-z0-9-]{3,30}$/.test(process.env.VISIONCLAUDE_AZURE_REGION ?? '') ? process.env.VISIONCLAUDE_AZURE_REGION! : ''
+const AZURE_REGION = /^[a-z0-9]{3,30}$/.test(process.env.VISIONCLAUDE_AZURE_REGION ?? '') ? process.env.VISIONCLAUDE_AZURE_REGION! : ''
 const AZURE_VOICE = /^[A-Za-z0-9-]{3,60}$/.test(process.env.VISIONCLAUDE_AZURE_VOICE ?? '') ? process.env.VISIONCLAUDE_AZURE_VOICE! : 'pt-BR-AntonioNeural'
 const AZURE_KEY_FILE = process.env.VISIONCLAUDE_AZURE_KEY_FILE || join(STATE_DIR, '.azure-speech-key')
 // Test only: a loopback fake of the Azure endpoint.
@@ -233,8 +233,15 @@ const AZURE_READY = TTS_PROVIDER_ENV === 'azure' && !!AZURE_REGION && !!readAzur
 if (TTS_PROVIDER_ENV === 'azure' && !AZURE_READY) {
   process.stderr.write('[visionclaude] Azure voice off: needs VISIONCLAUDE_AZURE_REGION and the key file (.azure-speech-key); the app will use the iPhone voice\n')
 }
+/** A PC voice was asked for (provider or VoiceStudio URL). If it ends up off, the iPhone speaks: never falls back to ElevenLabs. */
+const PC_TTS_REQUESTED = TTS_PROVIDER_ENV !== '' || !!(process.env.VISIONCLAUDE_TTS_URL ?? '').trim()
 /** Which engine answers POST /tts: 'azure', 'local' (VoiceStudio) or '' (none: the app speaks with the iPhone voice). */
 const TTS_PROVIDER: '' | 'azure' | 'local' = TTS_PROVIDER_ENV === 'azure' ? (AZURE_READY ? 'azure' : '') : (LOCAL_TTS_URL ? 'local' : '')
+
+/** Cuts at 2000 code points (never splits a surrogate pair) and drops characters that are invalid in XML 1.0. */
+function cleanTtsText(t: string): string {
+  return Array.from(t).slice(0, 2000).join('').replace(/[^\u0009\u000A\u000D\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu, '')
+}
 
 function xmlEscape(t: string): string {
   return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;')
@@ -245,7 +252,7 @@ async function synthesizeAzure(text: string, timeoutMs: number): Promise<Buffer 
   if (!key || !AZURE_REGION) return undefined
   const started = Date.now()
   const url = AZURE_TEST_URL ? `${AZURE_TEST_URL}/cognitiveservices/v1` : `https://${AZURE_REGION}.tts.speech.microsoft.com/cognitiveservices/v1`
-  const ssml = `<speak version='1.0' xml:lang='pt-BR'><voice xml:lang='pt-BR' name='${AZURE_VOICE}'>${xmlEscape(text.slice(0, 2000))}</voice></speak>`
+  const ssml = `<speak version='1.0' xml:lang='pt-BR'><voice xml:lang='pt-BR' name='${AZURE_VOICE}'>${xmlEscape(cleanTtsText(text))}</voice></speak>`
   try {
     const resp = await fetch(url, {
       method: 'POST',
@@ -256,6 +263,7 @@ async function synthesizeAzure(text: string, timeoutMs: number): Promise<Buffer 
         'User-Agent': 'visionclaude',
       },
       body: ssml,
+      redirect: 'error', // the key header must never follow a redirect
       signal: AbortSignal.timeout(timeoutMs),
     })
     if (!resp.ok) {
@@ -281,7 +289,7 @@ async function synthesizeLocal(text: string, timeoutMs = LOCAL_TTS_TIMEOUT_MS): 
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: text.slice(0, 2000), language_code: LOCAL_TTS_LANG, model_id: 'eleven_multilingual_v2' }),
+        body: JSON.stringify({ text: cleanTtsText(text), language_code: LOCAL_TTS_LANG, model_id: 'eleven_multilingual_v2' }),
         signal: AbortSignal.timeout(timeoutMs),
       }
     )
@@ -305,6 +313,8 @@ async function generateTTS(text: string): Promise<string | undefined> {
     // sentence falls back to the iPhone voice alone). Never falls through to a paid service.
     return '/tts'
   }
+  // A PC voice was requested but is off (bad config, missing key): no voice from the PC and no ElevenLabs; the iPhone speaks.
+  if (PC_TTS_REQUESTED) return undefined
   if (!ELEVENLABS_KEY) return undefined
   try {
     const resp = await fetch(
@@ -599,8 +609,8 @@ Bun.serve({
         status: 'ok',
         mode: 'channel',
         clients: clients.size,
-        tts: !!ELEVENLABS_KEY || !!TTS_PROVIDER,
-        tts_engine: TTS_PROVIDER || (ELEVENLABS_KEY ? 'elevenlabs' : 'none'),
+        tts: !!TTS_PROVIDER || (!PC_TTS_REQUESTED && !!ELEVENLABS_KEY),
+        tts_engine: TTS_PROVIDER || (!PC_TTS_REQUESTED && ELEVENLABS_KEY ? 'elevenlabs' : 'none'),
         auth: 'required',
       })
     }
@@ -825,7 +835,7 @@ log(`🚀 VisionClaude channel running on http://${BIND_HOST}:${PORT}`)
 log(`   WebSocket: ws://localhost:${PORT}/ws`)
 log(`   Health:    http://localhost:${PORT}/health`)
 log(`   Upload:    POST http://localhost:${PORT}/upload`)
-log(`   TTS:       ${TTS_PROVIDER === 'azure' ? `✅ Azure voice (${AZURE_VOICE}, ${AZURE_REGION})` : TTS_PROVIDER === 'local' ? '✅ local voice (VoiceStudio, loopback)' : ELEVENLABS_KEY ? '✅ ElevenLabs configured' : '— no PC voice (the app uses the iPhone voice)'}`)
+log(`   TTS:       ${TTS_PROVIDER === 'azure' ? `✅ Azure voice (${AZURE_VOICE}, ${AZURE_REGION})` : TTS_PROVIDER === 'local' ? '✅ local voice (VoiceStudio, loopback)' : PC_TTS_REQUESTED ? '— PC voice requested but off (the app uses the iPhone voice)' : ELEVENLABS_KEY ? '✅ ElevenLabs configured' : '— no PC voice (the app uses the iPhone voice)'}`)
 log(``)
 log(`   🔐 Channel Token: stored in ${join(STATE_DIR, '.channel-token')} (not printed)`)
 log(`   Dashboard:  http://localhost:${PORT}`)

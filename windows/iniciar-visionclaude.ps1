@@ -29,7 +29,7 @@ $azRegArq = Join-Path $estado '.azure-speech-region'
 $usaAzure = Test-Path $azKeyArq
 $azRegiao = 'brazilsouth'
 if ($usaAzure) {
-  if (Test-Path $azRegArq) { $r = (Get-Content $azRegArq -Raw).Trim(); if ($r -match '^[a-z0-9-]{3,30}$') { $azRegiao = $r } }
+  if (Test-Path $azRegArq) { $r = (Get-Content $azRegArq -Raw).Trim(); if ($r -match '^[a-z0-9]{3,30}$') { $azRegiao = $r } }
   & icacls $azKeyArq /inheritance:r /grant:r "$($env:USERNAME):(F)" | Out-Null
   Write-Host "Voz do PC: Azure (pt-BR-AntonioNeural, regiao $azRegiao). VoiceStudio nao sera ligado." -ForegroundColor Green
 }
