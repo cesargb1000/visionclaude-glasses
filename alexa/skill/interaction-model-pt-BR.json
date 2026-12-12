@@ -1,7 +1,7 @@
 {
   "interactionModel": {
     "languageModel": {
-      "invocationName": "volt",
+      "invocationName": "bolt",
       "intents": [
         {
           "name": "AMAZON.CancelIntent",

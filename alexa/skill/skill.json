@@ -8,7 +8,7 @@
           "summary": "Pergunte ao Volt (Claude) pela caixa de som.",
           "description": "Skill de uso pessoal, em desenvolvimento, que leva a pergunta falada para o Claude e fala a resposta.",
           "examplePhrases": [
-            "Alexa, pergunte ao Volt quero saber que dia é hoje",
+            "Alexa, pergunte ao Bolt quero saber que dia é hoje",
             "Alexa, peça ao Volt para me explicar o que é inflação",
             "Alexa, abrir Volt"
           ],

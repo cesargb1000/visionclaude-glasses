@@ -6,7 +6,7 @@ import { join } from 'node:path'
 const arq = join(import.meta.dir, 'interaction-model-pt-BR.json')
 const m = JSON.parse(readFileSync(arq, 'utf8'))
 const lm = m.interactionModel.languageModel
-lm.invocationName = 'volt'
+lm.invocationName = 'bolt'
 const fixas = lm.intents.filter((i: any) => !i.name.startsWith('Q_') && !i.name.startsWith('QQ_') && !i.name.startsWith('Pergunta') || i.name === 'PerguntarIntent')
 const novas = Object.entries(QUESTION_INTENTS)
   .filter(([n]) => n !== 'PerguntarIntent')
