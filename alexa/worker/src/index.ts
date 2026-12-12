@@ -9,8 +9,9 @@ declare const WebSocketPair: any
 const cache: CertCache = new Map()
 
 async function fetchPem(url: string): Promise<string> {
-  const r = await fetch(url, { redirect: 'error' })
-  if (!r.ok) throw new Error('cert')
+  // Workers nao aceita redirect 'error' (lanca na hora); 'manual' + exigir 200 tem o mesmo efeito: redirecionamento e recusado.
+  const r = await fetch(url, { redirect: 'manual' })
+  if (r.status !== 200) throw new Error('cert')
   return await r.text()
 }
 
@@ -49,8 +50,9 @@ export default {
 // Durable Object: uma instancia so ("unico"). Conexao normal (nao hibernante) para a pergunta/resposta ficar so na memoria.
 export class Broker {
   core = new BrokerCore(DEFAULTS)
-  lastUser = ''
-  constructor(_state: unknown, _env: unknown) {}
+  // O user ID do cadastro fica no armazenamento do DO (a memoria some quando o DO dorme, segundos depois).
+  storage: any
+  constructor(state: any, _env: unknown) { this.storage = state?.storage }
   async fetch(req: Request): Promise<Response> {
     const url = new URL(req.url)
     if (url.pathname === '/bridge') {
@@ -65,8 +67,11 @@ export class Broker {
       return new Response(null, { status: 101, webSocket: client } as any)
     }
     if (url.pathname === '/cadastro') {
-      if (req.method === 'POST') { this.lastUser = (await req.text()).slice(0, 200); return new Response(null, { status: 204 }) }
-      return Response.json({ userId: this.lastUser })
+      if (req.method === 'POST') { await this.storage.put('lastUser', (await req.text()).slice(0, 1000)); return new Response(null, { status: 204 }) }
+      const userId = (await this.storage.get('lastUser')) ?? ''
+      // Lido uma vez, apagado: o user ID nao fica guardado na Cloudflare depois do cadastro.
+      if (userId) await this.storage.delete('lastUser')
+      return Response.json({ userId })
     }
     if (url.pathname === '/ask' && req.method === 'POST') {
       return Response.json(await this.core.handle(await req.json()))
