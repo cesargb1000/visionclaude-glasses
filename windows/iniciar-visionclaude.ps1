@@ -20,7 +20,7 @@ $vsDir  = 'C:\Ferramentas\voicestudio'
 $vsCli  = Join-Path $vsDir 'app\resources\cli\voicestudio.exe'
 $vsUrl  = 'http://127.0.0.1:3900'
 $vozPC  = $false
-$vsVoz  = 'a48dfb31'   # voz "Jarvis RogerioM" (narrador LibriVox, dominio publico, pt-BR), escolhida pelo Cesar em 12/12/2026
+$vsVoz  = '52129167'   # voz "Jarvis RogerioM" (narrador LibriVox, dominio publico, pt-BR), escolhida pelo Cesar em 12/12/2026; recriada na versao 0.6.1 (id novo)
 function Test-VoiceStudio { try { (Invoke-RestMethod -Uri "$vsUrl/health" -TimeoutSec 3).status -eq 'ok' } catch { $false } }
 if (Test-Path $vsCli) {
   if (-not (Test-VoiceStudio)) {
