@@ -20,7 +20,8 @@ $vsDir  = 'C:\Ferramentas\voicestudio'
 $vsCli  = Join-Path $vsDir 'app\resources\cli\voicestudio.exe'
 $vsUrl  = 'http://127.0.0.1:3900'
 $vozPC  = $false
-function Test-VoiceStudio { try { (Invoke-WebRequest -UseBasicParsing -Uri "$vsUrl/health" -TimeoutSec 3).StatusCode -eq 200 } catch { $false } }
+$vsVoz  = '8c89db87'   # voz masculina "Jarvis BR" criada no VoiceStudio (descricao: male, middle-aged, moderate pitch; pt-BR)
+function Test-VoiceStudio { try { (Invoke-RestMethod -Uri "$vsUrl/health" -TimeoutSec 3).status -eq 'ok' } catch { $false } }
 if (Test-Path $vsCli) {
   if (-not (Test-VoiceStudio)) {
     Write-Host 'Ligando o VoiceStudio (voz do PC)...'
@@ -30,7 +31,14 @@ if (Test-Path $vsCli) {
     for ($i = 0; $i -lt 60 -and -not (Test-VoiceStudio); $i++) { Start-Sleep -Seconds 2 }
   }
   $vozPC = Test-VoiceStudio
-  if ($vozPC) { Write-Host 'Voz do PC (VoiceStudio): no ar.' -ForegroundColor Green }
+  if ($vozPC) {
+    Write-Host 'Voz do PC (VoiceStudio): no ar. Aquecendo o modelo (a primeira vez demora, depois ~1 s por frase)...' -ForegroundColor Green
+    # Sem o aquecimento, a 1a resposta passaria de 4 s e sairia com a voz do iPhone.
+    try {
+      $corpo = [Text.Encoding]::UTF8.GetBytes('{"text":"Pronto.","language_code":"pt-BR","model_id":"eleven_multilingual_v2"}')
+      Invoke-WebRequest -UseBasicParsing -Method Post -Uri "$vsUrl/elevenlabs/v1/text-to-speech/${vsVoz}?output_format=mp3_44100_128" -ContentType 'application/json' -Body $corpo -TimeoutSec 180 | Out-Null
+    } catch { Write-Host 'AVISO: aquecimento da voz falhou; a 1a frase pode sair com a voz do iPhone.' -ForegroundColor Yellow }
+  }
   else { Write-Host 'AVISO: VoiceStudio nao subiu. Os oculos vao falar com a voz do iPhone.' -ForegroundColor Yellow }
 }
 
@@ -89,6 +97,7 @@ $mcp = [ordered]@{ mcpServers = [ordered]@{ visionclaude = [ordered]@{
 if ($vozPC) {
   $mcp.mcpServers.visionclaude.env['VISIONCLAUDE_TTS_URL'] = $vsUrl
   $mcp.mcpServers.visionclaude.env['VISIONCLAUDE_TTS_LANG'] = 'pt-BR'
+  $mcp.mcpServers.visionclaude.env['VISIONCLAUDE_TTS_VOICE'] = $vsVoz
 }
 # OS-154f: se a configuracao da Alexa tem "activityDb", os oculos tambem gravam nesse registro compartilhado (where_ = Glasses).
 $confAlexa = Join-Path $env:USERPROFILE '.claude\channels\visionclaude-alexa\alexa-config.json'

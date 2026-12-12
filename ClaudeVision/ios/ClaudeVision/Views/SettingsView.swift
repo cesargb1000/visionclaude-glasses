@@ -573,13 +573,11 @@ struct SettingsView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 14) {
                         settingIcon("bubble.left.and.bubble.right", color: .green)
-                        Stepper(value: $config.conversationWindow, in: 0...60, step: 5) {
-                            Text("Conversa contínua: segundos para responder sem dizer o nome")
+                        Stepper(value: $config.idlePauseSeconds, in: 0...120, step: 5) {
+                            Text("Pausar sozinho após \(config.idlePauseSeconds <= 0 ? "nunca" : "\(Int(config.idlePauseSeconds)) s") sem fala")
                         }
                     }
-                    Text(config.conversationWindow <= 0
-                         ? "Desligada: precisa dizer \"Hey \(config.wakeWord)\" a cada pergunta."
-                         : "Depois de cada resposta, você tem \(Int(config.conversationWindow)) s para falar sem dizer o nome. \"Encerrar \(config.wakeWord)\" ou um toque no touchpad fecham na hora. Um som curto avisa quando fecha.")
+                    Text("Dois estados: ATIVO (depois de \"Hey \(config.wakeWord)\", tudo o que você falar vai ao Claude sem dizer o nome) e PAUSADO (microfone dos óculos livre, música normal; só o iPhone escuta o nome). Pausa com \"Encerrar \(config.wakeWord)\", um toque no touchpad ou quando passa esse tempo sem fala depois da última resposta (0 = sem limite). Um som curto avisa quando pausa.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

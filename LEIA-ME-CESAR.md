@@ -62,10 +62,14 @@ Arquivos importantes (no PC):
 - Touchpad e botão de captura continuam sendo da Meta.
 - O reconhecimento pode escrever "Claude" de outro jeito (ex.: um nome de pessoa). Se o "Hey Claude" falhar com frequência, diga mais pausado; de propósito não aceitamos "Cláudio"/"Cláudia", para uma conversa com outra pessoa nunca mandar nada ao PC.
 
-## Voz do PC (VoiceStudio) e conversa contínua
+## Voz do PC (VoiceStudio) e os dois estados
 
-- **Voz do PC:** o VoiceStudio (instalado em `C:\Ferramentas\voicestudio`, grátis, só neste PC) gera a voz da resposta. O `iniciar-visionclaude.ps1` liga ele sozinho (só em 127.0.0.1) antes do servidor. No app: Configurações > Voz > **Voz do PC (VoiceStudio)**, ligada por padrão. Se o PC demorar mais de 4 segundos ou falhar, o app fala com a voz do iPhone (agora a "premium" se estiver baixada, senão a "aprimorada").
-- **Conversa contínua:** depois de chamar o nome ("Jarvis"), você pode responder sem dizer o nome por 15 segundos depois de cada resposta (ajuste em Configurações > Voz; 0 desliga). Um som curto avisa quando a janela fecha. "Encerrar Jarvis" ou um toque no touchpad fecham na hora. Fora da janela, nada é enviado sem o nome.
+- **Voz do PC:** o VoiceStudio (instalado em `C:\Ferramentas\voicestudio`, grátis, só neste PC; modelo OmniVoice, licença não comercial, uso pessoal) gera a voz da resposta. O `iniciar-visionclaude.ps1` liga ele sozinho (só em 127.0.0.1), aquece o modelo e passa a voz masculina "Jarvis BR" ao servidor. Uma frase leva cerca de 1 s. No app: Configurações > Voz > **Voz do PC (VoiceStudio)**, ligada por padrão. Se o PC demorar mais de 4 segundos ou falhar, o app fala com a voz do iPhone (a "premium" se estiver baixada, senão a "aprimorada"). O teste de voz está em `C:\Ferramentas\voicestudio\teste-voz.mp3`.
+- **Dois estados, sem meio-termo:**
+  - **ATIVO:** depois de dizer "Jarvis", tudo o que você falar vai ao Claude, sem repetir o nome. O microfone dos óculos fica ligado.
+  - **PAUSADO:** a sessão dos óculos fica pausada, o microfone dos óculos fica livre e a música volta à qualidade normal. Só o iPhone escuta a palavra "Jarvis". Nada é enviado.
+  - Vai para PAUSADO com "Encerrar Jarvis", com um toque no touchpad, ou sozinho quando passam 15 segundos sem fala depois da última resposta. Um som curto avisa. O tempo muda em Configurações > Voz (0 = sem limite).
+  - O app abre PAUSADO e vai para ATIVO quando você diz "Jarvis".
 
 ## Se o iPhone não conectar ao PC (firewall)
 

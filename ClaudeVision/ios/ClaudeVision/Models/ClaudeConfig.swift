@@ -36,9 +36,10 @@ struct ClaudeConfig: Codable {
     /// Play the reply with the voice generated on the PC (VoiceStudio) when the server offers it.
     /// Falls back to the iPhone voice if the PC voice fails or is slow.
     var usePCVoice: Bool = true
-    /// Conversation window: seconds after a reply finishes in which the next sentence is sent
-    /// without the wake word. 0 = off (the wake word is needed every time).
-    var conversationWindow: TimeInterval = 15
+    /// Two states only. ACTIVE (after the wake word): everything said is sent, no time limit.
+    /// PAUSED: glasses session paused, only the iPhone mic listens for the wake word.
+    /// Safety: after this many seconds without speech (counted from the end of the last reply) the session pauses by itself. 0 = never.
+    var idlePauseSeconds: Double = 15
 
     /// Host with whitespace, any scheme, path, or ":port" stripped, so a pasted
     /// "http://192.168.1.20:18790/" can't crash URL building.
@@ -158,6 +159,6 @@ extension ClaudeConfig {
         glassesButtons = try c.decodeIfPresent(Bool.self, forKey: .glassesButtons) ?? glassesButtons
         speechLanguage = try c.decodeIfPresent(String.self, forKey: .speechLanguage) ?? speechLanguage
         usePCVoice = try c.decodeIfPresent(Bool.self, forKey: .usePCVoice) ?? usePCVoice
-        conversationWindow = try c.decodeIfPresent(TimeInterval.self, forKey: .conversationWindow) ?? conversationWindow
+        idlePauseSeconds = try c.decodeIfPresent(Double.self, forKey: .idlePauseSeconds) ?? idlePauseSeconds
     }
 }

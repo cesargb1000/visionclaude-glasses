@@ -318,8 +318,8 @@ class SessionViewModel: ObservableObject {
         }
     }
 
-    /// Wake-word mode: true while what's said next will be sent without the wake word
-    /// (after the wake word alone, a glasses button press, or a reply that asked a question).
+    /// Wake-word mode: true while ACTIVE (everything said is sent without the wake word)
+    /// until paused: "Encerrar <nome>", touchpad tap, or the idle timer.
     private var armed = false
     private var micRetryPending = false
     private var micFailures = 0
@@ -327,8 +327,6 @@ class SessionViewModel: ObservableObject {
     private var armTimer: Timer?
     /// The last reply ended with a question, so a follow-up is expected.
     private var lastReplyAsked = false
-    private static let followUpWindow: TimeInterval = 8
-    private static let buttonWindow: TimeInterval = 10
 
     private var wakeMode: Bool { config.listenMode == "wake" }
 
@@ -342,37 +340,47 @@ class SessionViewModel: ObservableObject {
                   !self.speechManager.isSpeaking, !self.isProcessing else { return }
             print("[Session] Auto-starting listening")
             self.startListening()
+            // Two states only: in wake mode the app starts PAUSED (glasses mic free, music normal);
+            // only the iPhone mic listens for the wake word until it is heard.
+            if self.wakeMode, !self.armed, !self.rayBanManager.isPaused {
+                self.rayBanManager.pauseSession()
+            }
         }
     }
 
     func startListening(followUp: Bool) {
-        // After each reply: open the conversation window (default 15 s) in which the next
-        // sentence is sent without the wake word. 0 = off. Outside the window nothing is sent
-        // without the wake word.
-        if followUp, wakeMode, config.conversationWindow > 0, !rayBanManager.isPaused {
-            armed = true
-            scheduleDisarm(after: config.conversationWindow)
-        }
+        // Two states only. While ACTIVE the session stays open after each reply (no time limit);
+        // the idle timer restarts from the end of the reply. PAUSED is entered by
+        // "Encerrar <nome>", a touchpad tap, or the idle safety timer.
+        if followUp, armed { scheduleIdlePause() }
         startListening()
     }
 
-    private func arm(for seconds: TimeInterval) {
+    /// Becomes ACTIVE: everything said is sent without the wake word, until paused.
+    private func activate() {
         armed = true
         if state == .standby { state = .listening }
-        scheduleDisarm(after: seconds)
+        scheduleIdlePause()
     }
 
-    private func scheduleDisarm(after seconds: TimeInterval) {
+    /// Safety: pauses the session after `idlePauseSeconds` without speech (0 = never).
+    /// Restarted on every speech, request and reply.
+    private func scheduleIdlePause() {
         armTimer?.invalidate()
+        armTimer = nil
+        let seconds = config.idlePauseSeconds
+        guard armed, wakeMode, seconds > 0 else { return }
         armTimer = Timer.scheduledTimer(withTimeInterval: seconds, repeats: false) { [weak self] _ in
             Task { @MainActor in
                 guard let self, self.armed else { return }
-                // Still talking: wait for the pause instead of cutting off mid-sentence.
-                if !self.speechManager.transcribedText.trimmingCharacters(in: .whitespaces).isEmpty {
-                    self.scheduleDisarm(after: 1.5)
+                // Talking, waiting for a reply or hearing one: not idle yet.
+                if self.isProcessing || self.speechManager.isSpeaking
+                    || !self.speechManager.transcribedText.trimmingCharacters(in: .whitespaces).isEmpty {
+                    self.scheduleIdlePause()
                     return
                 }
-                self.disarm(tone: true)
+                print("[Session] Idle for \(Int(seconds)) s: pausing")
+                self.endClaude()
             }
         }
     }
@@ -395,9 +403,8 @@ class SessionViewModel: ObservableObject {
         print("[Session] Talk pressed (\(source))")
         if speechManager.isSpeaking { speechManager.stopSpeaking() }
         speechManager.playEarcon(up: true)
-        armed = true
+        activate()
         startListening()
-        scheduleDisarm(after: Self.buttonWindow)
     }
 
     /// Returns the text to send, or nil to ignore it and keep listening.
@@ -409,7 +416,7 @@ class SessionViewModel: ObservableObject {
         Task { await rayBanManager.startCamera() }
         // A double press may arrive right after its first press already started listening.
         if armed && speechManager.isListening {
-            scheduleDisarm(after: Self.buttonWindow)
+            scheduleIdlePause()
         } else {
             talkPressed(source)
         }
@@ -440,10 +447,8 @@ class SessionViewModel: ObservableObject {
     /// Touch the touchpad once again to resume.
     func endClaude() {
         print("[Session] End Claude command: pausing the glasses session")
-        // Closes the conversation window right away (with the closing chime if it was open).
+        // Enter PAUSED now (closing chime if it was ACTIVE).
         disarm(tone: true)
-        armTimer?.invalidate()
-        armed = false
         speechManager.stopSpeaking()
         rayBanManager.pauseSession()
         // Keep listening (wake word) on the iPhone mic: the recognizer was not stopped.
@@ -458,11 +463,12 @@ class SessionViewModel: ObservableObject {
             // (the glasses mic comes back when the session reports started).
             if rayBanManager.isPaused { rayBanManager.resumeSession() }
             if rest.isEmpty {
-                // Just the wake word: listen for the actual request.
+                // Just the wake word: become ACTIVE and listen.
                 speechManager.playEarcon(up: true)
-                arm(for: Self.buttonWindow)
+                activate()
                 return nil
             }
+            activate()
             return rest
         }
         return armed ? text : nil
@@ -527,12 +533,17 @@ class SessionViewModel: ObservableObject {
     }
 
     private func setupBindings() {
-        // A touchpad tap pauses the glasses session: that also closes the conversation window now.
+        // Two states: a touchpad tap (or any pause of the glasses session) = PAUSED, with the chime;
+        // the session coming back (touchpad again, or the wake word) = ACTIVE.
         rayBanManager.$isPaused
             .removeDuplicates()
-            .filter { $0 }
+            .dropFirst()
             .receive(on: RunLoop.main)
-            .sink { [weak self] _ in self?.disarm(tone: true) }
+            .sink { [weak self] paused in
+                guard let self, self.wakeMode else { return }
+                if paused { self.disarm(tone: true) }
+                else if self.isConnected { self.activate() }
+            }
             .store(in: &cancellables)
 
         // When the glasses' audio link comes back, get the mic going again right away.
@@ -577,8 +588,8 @@ class SessionViewModel: ObservableObject {
                     return
                 }
                 if let send = self.gate(text) {
-                    self.armTimer?.invalidate()
-                    self.armed = false
+                    // Stays ACTIVE; the idle timer restarts.
+                    self.scheduleIdlePause()
                     await self.handleUserSpeech(send)
                 } else {
                     print("[Session] Heard, not sent (no wake word): \"\(text.prefix(60))\"")
