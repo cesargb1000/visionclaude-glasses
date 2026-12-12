@@ -4,6 +4,8 @@
 import { verifyAlexaRequest, b64ToBytes, type CertCache, type VerifyOpts } from '../../alexa/shared/alexa-verify'
 import { cleanSpoken, filterOutput, MARCA_CESAR, MARCA_DESCONHECIDA } from './alexa-support'
 
+export const VOZ_NAO_RECONHECIDA = 'Não reconheci a sua voz. Cadastre a sua voz no app Alexa.'
+
 export type BridgeCfg = { workerUrl: string; skillId: string; userId: string; personId: string }
 export type BridgeDeps = {
   cfg: BridgeCfg
@@ -119,6 +121,12 @@ export class AlexaBridge {
     const person = body?.context?.System?.person?.personId
     const recognized = !!this.d.cfg.personId && typeof person === 'string' && person === this.d.cfg.personId
     if (!this.d.cfg.personId && typeof person === 'string' && person) { try { this.d.onPersonSeen?.(person) } catch {} }
+    if (!recognized) {
+      // Trava real (opcao A do 42): voz nao reconhecida NAO chega ao Claude. Resposta fixa, direto ao Worker.
+      this.d.log('alexa: voz nao reconhecida, resposta fixa (o Claude nao foi chamado)')
+      this.send({ t: 'answer', id: m.id, text: VOZ_NAO_RECONHECIDA })
+      return
+    }
     const messageId = `alexa-${t}-${++this.n}`
     this.byMessage.set(messageId, { workerId: m.id, at: t })
     for (const [k, v2] of this.byMessage) if (t - v2.at > 600_000) this.byMessage.delete(k)

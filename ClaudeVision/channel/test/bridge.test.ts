@@ -67,16 +67,17 @@ describe('ponte do PC', () => {
     expect(w.got.find(m => m.t === 'answer')).toEqual({ t: 'answer', id: 'w1', text: 'Cabral, em 1500.' })
     b.stop(); w.stop()
   })
-  test('voz nao reconhecida (outro personId ou sem personId): marca de so-pesquisa e sem memoria', async () => {
+  test('voz nao reconhecida (outro personId ou sem personId): resposta fixa e o Claude nao e chamado', async () => {
     const w = fakeWorker(); const { b, asks } = mkBridge(w); b.start()
     await until(() => w.connected)
     await w.ask('w1', { person: 'amzn1.ask.person.OUTRO' })
     await w.ask('w2', { person: null })
-    expect(await until(() => asks.length === 2)).toBe(true)
-    for (const a of asks) {
-      expect(a.voice).toBe('unknown')
-      expect(a.content).toContain('[voz não reconhecida: só pesquisa na internet, não ler arquivos nem memória]')
-      expect(a.content).not.toContain('Contexto dos óculos')
+    expect(await until(() => w.got.filter(m => m.t === 'answer').length === 2)).toBe(true)
+    await Bun.sleep(100)
+    // O Claude NAO recebe nada; o Worker recebe a frase fixa.
+    expect(asks.length).toBe(0)
+    for (const id of ['w1', 'w2']) {
+      expect(w.got.find(m => m.t === 'answer' && m.id === id)).toEqual({ t: 'answer', id, text: 'Não reconheci a sua voz. Cadastre a sua voz no app Alexa.' })
     }
     b.stop(); w.stop()
   })
@@ -123,13 +124,13 @@ describe('ponte do PC', () => {
     expect(await until(() => logs.some(l => l.includes('outra conexao')))).toBe(true)
     b.stop(); w.stop()
   })
-  test('cadastro da voz: sem personId na configuracao, guarda o ultimo visto e trata como nao reconhecida', async () => {
+  test('cadastro da voz: sem personId na configuracao, guarda o ultimo visto e responde a frase fixa', async () => {
     const w = fakeWorker(); const seen: string[] = []
     const { b, asks } = mkBridge(w, { cfg: { workerUrl: w.url, skillId: SKILL_ID, userId: USER_ID, personId: '' }, onPersonSeen: (p: string) => seen.push(p) })
     b.start(); await until(() => w.connected)
     await w.ask('p1', {})
-    expect(await until(() => asks.length === 1)).toBe(true)
-    expect(asks[0].voice).toBe('unknown'); expect(seen).toEqual([PERSON_ID])
+    expect(await until(() => w.got.some(m => m.t === 'answer'))).toBe(true)
+    expect(asks.length).toBe(0); expect(seen).toEqual([PERSON_ID])
     b.stop(); w.stop()
   })
   test('resposta para mensagem desconhecida nao sai', async () => {

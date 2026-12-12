@@ -135,16 +135,15 @@ describe('duas origens ao mesmo tempo, sem cruzar respostas', () => {
     expect(answersFor('wB')[0].text).toBe('segunda resposta B')
   })
 
-  test('C: voz nao reconhecida chega marcada, sem memoria', async () => {
+  test('C: voz nao reconhecida (outra pessoa ou sem personId): o Claude NAO recebe nada, o Worker recebe a frase fixa', async () => {
     const before = notes.length
     await alexaAsk('wC', { text: 'pergunta C', person: 'amzn1.ask.person.OUTRO' })
-    expect(await until(() => notes.length === before + 1)).toBe(true)
-    const n = notes.at(-1)
-    expect(n.meta.voice).toBe('unknown')
-    expect(n.content).toContain('[voz não reconhecida: só pesquisa na internet, não ler arquivos nem memória]')
-    expect(n.content).not.toContain('capital da franca')
-    await reply('Resposta C', n.meta.message_id)
-    expect(await until(() => answersFor('wC').length === 1)).toBe(true)
+    await alexaAsk('wC2', { text: 'pergunta C2', person: null })
+    expect(await until(() => answersFor('wC').length === 1 && answersFor('wC2').length === 1)).toBe(true)
+    await Bun.sleep(150)
+    expect(notes.length).toBe(before)   // nenhuma notificacao chegou ao Claude
+    expect(answersFor('wC')[0].text).toBe('Não reconheci a sua voz. Cadastre a sua voz no app Alexa.')
+    expect(answersFor('wC2')[0].text).toBe('Não reconheci a sua voz. Cadastre a sua voz no app Alexa.')
   })
 
   test('D: resposta da Alexa com caminho, token ou o texto do CLAUDE.md e trocada por "nao posso"', async () => {

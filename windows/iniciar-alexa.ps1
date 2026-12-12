@@ -5,13 +5,13 @@
 #   powershell -ExecutionPolicy Bypass -File C:\Ferramentas\visionclaude-glasses\windows\iniciar-alexa.ps1
 # Opcoes:
 #   -SoPreparar      gera arquivos e confere tudo, sem abrir o Claude (para teste)
-#   -CopiarToken     copia o token da ponte para a area de transferencia (para colar no "wrangler secret put") e sai
+#   -EnviarToken     manda o token da ponte direto ao Worker ("wrangler secret put BRIDGE_TOKEN", por pipe) e sai
 #   -CadastrarUsuario  busca no Worker (modo CADASTRO=1) o user ID da sua conta Alexa e grava na configuracao
 #   -CadastrarVoz    grava na configuracao a ultima voz vista pela Alexa (diga uma frase sozinho, antes) e sai
 #   -PastaLeitura X  libera tambem a pasta X (em C:) para a Alexa LER, so quando a voz for a sua
 param(
   [switch]$SoPreparar,
-  [switch]$CopiarToken,
+  [switch]$EnviarToken,
   [switch]$CadastrarVoz,
   [switch]$CadastrarUsuario,
   [string]$PastaLeitura = ''
@@ -44,12 +44,13 @@ if (-not (Test-Path $tokenArq) -or ((Get-Content $tokenArq -Raw).Trim().Length -
 }
 Proteger $tokenArq
 
-if ($CopiarToken) {
-  Set-Clipboard -Value ((Get-Content $tokenArq -Raw).Trim())
-  Write-Host 'Token copiado. Cole-o no terminal do "wrangler secret put BRIDGE_TOKEN" (Ctrl+V + Enter).'
-  Read-Host 'Depois de colar, volte aqui e aperte Enter para limpar a area de transferencia' | Out-Null
-  Set-Clipboard -Value $null
-  Write-Host 'Area de transferencia limpa.'
+if ($EnviarToken) {
+  # Passa o arquivo do token por pipe direto para o wrangler (sem area de transferencia, sem imprimir).
+  Push-Location (Join-Path $repo 'alexa\worker')
+  try {
+    (Get-Content $tokenArq -Raw).Trim() | & npx wrangler secret put BRIDGE_TOKEN
+    Write-Host 'Token enviado ao Worker (nao foi mostrado em lugar nenhum).' -ForegroundColor Green
+  } finally { Pop-Location }
   return
 }
 
