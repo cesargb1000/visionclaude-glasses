@@ -4,13 +4,13 @@
     "publishingInformation": {
       "locales": {
         "pt-BR": {
-          "name": "Claude",
-          "summary": "Pergunte ao Claude pela caixa de som.",
+          "name": "Jarvis",
+          "summary": "Pergunte ao Jarvis (Claude) pela caixa de som.",
           "description": "Skill de uso pessoal, em desenvolvimento, que leva a pergunta falada para o Claude e fala a resposta.",
           "examplePhrases": [
-            "Alexa, pergunte ao Claude quero saber que dia é hoje",
-            "Alexa, peça ao Claude para me explicar o que é inflação",
-            "Alexa, abrir Claude"
+            "Alexa, pergunte ao Jarvis quero saber que dia é hoje",
+            "Alexa, peça ao Jarvis para me explicar o que é inflação",
+            "Alexa, abrir Jarvis"
           ],
           "keywords": ["assistente", "perguntas"]
         }
