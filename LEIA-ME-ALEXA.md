@@ -28,6 +28,8 @@ Estado hoje: tudo construído e testado no PC. **Nada está publicado.** Só se 
 6. Rodo o login da Cloudflare. **Você** clica em "Allow" na janela do navegador que abrir.
 7. Crio a skill na Amazon com os arquivos prontos da pasta `alexa\skill` (você cola quando eu pedir, ou eu colo com você olhando). Anoto o Skill ID.
 
+Depois de publicar uma versão nova do Worker, feche e abra a janela da Alexa (o PC desconecta e reconecta). Enquanto o PC fica conectado, a Cloudflare pode continuar rodando a versão antiga; só vale a nova depois que a conexão cai e volta. (Visto no ar em 12/12/2026.)
+
 ## C. Modo cadastro (eu conduzo junto com você, em ordem, sem voltar atrás)
 8. Eu ligo o modo cadastro e coloco o carteiro no ar (precisa do seu "sim" explícito aqui).
 9. Eu mando o token do PC para o carteiro pelo comando `iniciar-alexa.ps1 -EnviarToken` (passa direto, sem aparecer na tela nem na área de transferência).
