@@ -77,7 +77,7 @@ describe('ponte do PC', () => {
     // O Claude NAO recebe nada; o Worker recebe a frase fixa.
     expect(asks.length).toBe(0)
     for (const id of ['w1', 'w2']) {
-      expect(w.got.find(m => m.t === 'answer' && m.id === id)).toEqual({ t: 'answer', id, text: 'Não reconheci a sua voz. Cadastre a sua voz no app Alexa.' })
+      expect(w.got.find(m => m.t === 'answer' && m.id === id)).toEqual({ t: 'answer', id, text: 'Não reconheci a sua voz. Repita a pergunta.' })
     }
     b.stop(); w.stop()
   })

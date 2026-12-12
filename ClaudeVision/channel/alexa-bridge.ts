@@ -5,7 +5,7 @@ import { verifyAlexaRequest, b64ToBytes, type CertCache, type VerifyOpts } from 
 import { cleanSpoken, filterOutput, MARCA_CESAR, MARCA_DESCONHECIDA } from './alexa-support'
 import { isQuestionIntent, questionText } from '../../alexa/shared/intents'
 
-export const VOZ_NAO_RECONHECIDA = 'Não reconheci a sua voz. Cadastre a sua voz no app Alexa.'
+export const VOZ_NAO_RECONHECIDA = 'Não reconheci a sua voz. Repita a pergunta.' // a sessao fica aberta: basta repetir, sem dizer o nome
 
 export type BridgeCfg = { workerUrl: string; skillId: string; userId: string; personId: string }
 export type BridgeDeps = {

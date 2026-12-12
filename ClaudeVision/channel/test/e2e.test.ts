@@ -142,8 +142,8 @@ describe('duas origens ao mesmo tempo, sem cruzar respostas', () => {
     expect(await until(() => answersFor('wC').length === 1 && answersFor('wC2').length === 1)).toBe(true)
     await Bun.sleep(150)
     expect(notes.length).toBe(before)   // nenhuma notificacao chegou ao Claude
-    expect(answersFor('wC')[0].text).toBe('Não reconheci a sua voz. Cadastre a sua voz no app Alexa.')
-    expect(answersFor('wC2')[0].text).toBe('Não reconheci a sua voz. Cadastre a sua voz no app Alexa.')
+    expect(answersFor('wC')[0].text).toBe('Não reconheci a sua voz. Repita a pergunta.')
+    expect(answersFor('wC2')[0].text).toBe('Não reconheci a sua voz. Repita a pergunta.')
   })
 
   test('D: resposta da Alexa com caminho, token ou o texto do CLAUDE.md e trocada por "nao posso"', async () => {
