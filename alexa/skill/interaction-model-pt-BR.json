@@ -1,7 +1,7 @@
 {
   "interactionModel": {
     "languageModel": {
-      "invocationName": "jarvis",
+      "invocationName": "volt",
       "intents": [
         {
           "name": "AMAZON.CancelIntent",

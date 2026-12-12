@@ -1,6 +1,6 @@
 // Intents de pergunta da skill (OS-154f). O AMAZON.SearchQuery exige uma palavra antes do slot,
 // entao cada palavra de abertura tem a sua intent e a palavra volta para o comeco do texto.
-// "Alexa, pergunte ao Jarvis que dia e hoje" -> Q_que + "dia e hoje" -> "que dia e hoje".
+// "Alexa, pergunte ao Volt que dia e hoje" -> Q_que + "dia e hoje" -> "que dia e hoje".
 // O modelo de interacao (alexa/skill/interaction-model-pt-BR.json) e gerado desta mesma lista.
 export const CARRIERS: string[] = [
   // perguntas

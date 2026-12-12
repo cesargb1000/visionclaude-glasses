@@ -33,14 +33,14 @@ Depois de publicar uma versão nova do Worker, feche e abra a janela da Alexa (o
 ## C. Modo cadastro (eu conduzo junto com você, em ordem, sem voltar atrás)
 8. Eu ligo o modo cadastro e coloco o carteiro no ar (precisa do seu "sim" explícito aqui).
 9. Eu mando o token do PC para o carteiro pelo comando `iniciar-alexa.ps1 -EnviarToken` (passa direto, sem aparecer na tela nem na área de transferência).
-10. Eu peço: diga para a Alexa "abrir Jarvis". Ela responde "Cadastro feito".
+10. Eu peço: diga para a Alexa "abrir Volt". Ela responde "Cadastro feito".
 11. Eu busco o seu código de usuário da Alexa (`-CadastrarUsuario`), guardo no carteiro e **desligo o modo cadastro**.
-12. Eu peço: sozinho na sala, diga "Alexa, pergunte ao Jarvis quero saber que dia é hoje". Em seguida gravo a sua voz na configuração (`-CadastrarVoz`).
+12. Eu peço: sozinho na sala, diga "Alexa, pergunte ao Volt quero saber que dia é hoje". Em seguida gravo a sua voz na configuração (`-CadastrarVoz`).
 
 ## D. Usar (você sozinho)
 13. Abra um Terminal e rode: `powershell -ExecutionPolicy Bypass -File C:\Ferramentas\visionclaude-glasses\windows\iniciar-alexa.ps1`
 14. Na primeira vez, entre no Claude e responda **"I am using this for local development"**. Deixe a janela aberta. Janela fechada = Alexa desligada ("O Claude está desligado agora").
-15. Fale: "Alexa, pergunte ao Jarvis quero saber ..." (ou "me explique ...", "pesquise ..."). Se demorar mais de uns 6 segundos, a Alexa diz "Ainda estou pensando. Diga: e aí." Diga "e aí" e ela fala a resposta.
+15. Fale: "Alexa, pergunte ao Volt quero saber ..." (ou "me explique ...", "pesquise ..."). Se demorar mais de uns 6 segundos, a Alexa diz "Ainda estou pensando. Diga: e aí." Diga "e aí" e ela fala a resposta.
 16. Para a Alexa ler uma pasta sua em C:, abra o script com `-PastaLeitura "C:\caminho\da\pasta"`. Pastas em F, G e I ficam bloqueadas de propósito. Deixe nessa pasta só o que você aceita que a sala ouça.
 
 ## Botão de pânico (use qualquer um)

@@ -35,6 +35,7 @@ export default {
     }
 
     return handleAlexa(req, env, {
+      onReject: r => console.log('TEMP rejeitado:', r), // TEMP diagnostico: so o motivo
       now: () => Date.now(),
       fetchPem,
       cache,
