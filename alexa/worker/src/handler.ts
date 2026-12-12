@@ -2,6 +2,7 @@
 // Sem console.log, sem texto de pergunta em lugar nenhum.
 import { verifyAlexaRequest, type CertCache, type Reason } from '../../shared/alexa-verify'
 import { FALAS, type AskIn, type AskOut } from './broker'
+import { isQuestionIntent, questionText } from '../../shared/intents'
 
 export type Env = {
   ALEXA_SKILL_ID: string
@@ -85,6 +86,12 @@ export async function handleAlexa(req: Request, env: Env, d: Deps): Promise<Resp
   if (type !== 'IntentRequest') return bad()
 
   const name = String(body?.request?.intent?.name ?? '')
+  if (isQuestionIntent(name)) {
+    const q = questionText(body)
+    if (!q) return speechResponse(FALAS.semPergunta, false, 'Qual é a sua pergunta?')
+    const out = await d.ask({ requestId, kind: 'ask', body64: b64(raw), certUrl: certUrl!, sig: sig! })
+    return out.status === 'replay' ? bad() : speechResponse(out.speech, out.end, out.reprompt)
+  }
   switch (name) {
     case 'AMAZON.StopIntent':
     case 'AMAZON.CancelIntent':
@@ -96,12 +103,6 @@ export async function handleAlexa(req: Request, env: Env, d: Deps): Promise<Resp
       return speechResponse('Não entendi. Diga: quero saber, e a sua pergunta.', false, 'Qual é a sua pergunta?')
     case 'ContinuarIntent': {
       const out = await d.ask({ requestId, kind: 'continue' })
-      return out.status === 'replay' ? bad() : speechResponse(out.speech, out.end, out.reprompt)
-    }
-    case 'PerguntarIntent': {
-      const q = String(body?.request?.intent?.slots?.pergunta?.value ?? '').trim()
-      if (!q) return speechResponse(FALAS.semPergunta, false, 'Qual é a sua pergunta?')
-      const out = await d.ask({ requestId, kind: 'ask', body64: b64(raw), certUrl: certUrl!, sig: sig! })
       return out.status === 'replay' ? bad() : speechResponse(out.speech, out.end, out.reprompt)
     }
     default:

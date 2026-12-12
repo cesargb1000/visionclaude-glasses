@@ -3,6 +3,7 @@
 // e filtra a resposta antes de devolver. Nunca registra o texto de pergunta nem de resposta.
 import { verifyAlexaRequest, b64ToBytes, type CertCache, type VerifyOpts } from '../../alexa/shared/alexa-verify'
 import { cleanSpoken, filterOutput, MARCA_CESAR, MARCA_DESCONHECIDA } from './alexa-support'
+import { isQuestionIntent, questionText } from '../../alexa/shared/intents'
 
 export const VOZ_NAO_RECONHECIDA = 'Não reconheci a sua voz. Cadastre a sua voz no app Alexa.'
 
@@ -114,8 +115,8 @@ export class AlexaBridge {
     for (const [k, until] of this.seen) if (until <= t) this.seen.delete(k)
     if (!reqId || this.seen.has(reqId)) return refuse('repeticao')
     this.seen.set(reqId, t + 150_000)
-    if (body?.request?.type !== 'IntentRequest' || body?.request?.intent?.name !== 'PerguntarIntent') return refuse('intent')
-    const text = cleanSpoken(body?.request?.intent?.slots?.pergunta?.value ?? '')
+    if (body?.request?.type !== 'IntentRequest' || !isQuestionIntent(String(body?.request?.intent?.name ?? ''))) return refuse('intent')
+    const text = cleanSpoken(questionText(body))
     if (!text) return refuse('vazio')
 
     const person = body?.context?.System?.person?.personId

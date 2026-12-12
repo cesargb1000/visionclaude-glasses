@@ -3,15 +3,33 @@
     "languageModel": {
       "invocationName": "jarvis",
       "intents": [
-        { "name": "AMAZON.CancelIntent", "samples": [] },
-        { "name": "AMAZON.HelpIntent", "samples": [] },
-        { "name": "AMAZON.StopIntent", "samples": [] },
-        { "name": "AMAZON.FallbackIntent", "samples": [] },
-        { "name": "AMAZON.NavigateHomeIntent", "samples": [] },
+        {
+          "name": "AMAZON.CancelIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.HelpIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.StopIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.FallbackIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.NavigateHomeIntent",
+          "samples": []
+        },
         {
           "name": "PerguntarIntent",
           "slots": [
-            { "name": "pergunta", "type": "AMAZON.SearchQuery" }
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
           ],
           "samples": [
             "quero saber {pergunta}",
@@ -48,6 +66,138 @@
             "terminou",
             "e a resposta",
             "pode responder"
+          ]
+        },
+        {
+          "name": "PerguntaQue",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "que {pergunta}"
+          ]
+        },
+        {
+          "name": "PerguntaOQue",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "o que {pergunta}"
+          ]
+        },
+        {
+          "name": "PerguntaQual",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "qual {pergunta}"
+          ]
+        },
+        {
+          "name": "PerguntaQuais",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "quais {pergunta}"
+          ]
+        },
+        {
+          "name": "PerguntaQuem",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "quem {pergunta}"
+          ]
+        },
+        {
+          "name": "PerguntaComo",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "como {pergunta}"
+          ]
+        },
+        {
+          "name": "PerguntaQuando",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "quando {pergunta}"
+          ]
+        },
+        {
+          "name": "PerguntaOnde",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "onde {pergunta}"
+          ]
+        },
+        {
+          "name": "PerguntaQuanto",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "quanto {pergunta}"
+          ]
+        },
+        {
+          "name": "PerguntaQuantos",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "quantos {pergunta}"
+          ]
+        },
+        {
+          "name": "PerguntaPorQue",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "por que {pergunta}"
           ]
         }
       ],
