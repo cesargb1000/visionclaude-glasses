@@ -62,6 +62,11 @@ Arquivos importantes (no PC):
 - Touchpad e botão de captura continuam sendo da Meta.
 - O reconhecimento pode escrever "Claude" de outro jeito (ex.: um nome de pessoa). Se o "Hey Claude" falhar com frequência, diga mais pausado; de propósito não aceitamos "Cláudio"/"Cláudia", para uma conversa com outra pessoa nunca mandar nada ao PC.
 
+## Voz do PC (VoiceStudio) e conversa contínua
+
+- **Voz do PC:** o VoiceStudio (instalado em `C:\Ferramentas\voicestudio`, grátis, só neste PC) gera a voz da resposta. O `iniciar-visionclaude.ps1` liga ele sozinho (só em 127.0.0.1) antes do servidor. No app: Configurações > Voz > **Voz do PC (VoiceStudio)**, ligada por padrão. Se o PC demorar mais de 4 segundos ou falhar, o app fala com a voz do iPhone (agora a "premium" se estiver baixada, senão a "aprimorada").
+- **Conversa contínua:** depois de chamar o nome ("Jarvis"), você pode responder sem dizer o nome por 15 segundos depois de cada resposta (ajuste em Configurações > Voz; 0 desliga). Um som curto avisa quando a janela fecha. "Encerrar Jarvis" ou um toque no touchpad fecham na hora. Fora da janela, nada é enviado sem o nome.
+
 ## Se o iPhone não conectar ao PC (firewall)
 
 O Windows pode barrar a porta 18790. A solução existe (`windows\firewall-modelo-NAO-RODAR.ps1`: abre a porta só para a rede Tailscale), mas muda configuração de segurança e precisa do seu sim. Se o "Testar conexão" falhar com a Tailscale ligada nos dois, a sessão do Claude vai perguntar: *"aplico a regra só da Tailscale? sim/não"*. Responda **sim** ou **não**.

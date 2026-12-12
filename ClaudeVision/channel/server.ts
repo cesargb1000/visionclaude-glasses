@@ -198,8 +198,53 @@ function log(msg: string) {
   process.stderr.write(`[visionclaude] ${msg}\n`)
 }
 
+// ── Local TTS (VoiceStudio on this PC, ElevenLabs-compatible API, loopback only) ──
+// Off unless VISIONCLAUDE_TTS_URL is set (e.g. http://127.0.0.1:3900). Free, nothing leaves the PC.
+const LOCAL_TTS_URL = (process.env.VISIONCLAUDE_TTS_URL ?? '').replace(/\/+$/, '')
+const LOCAL_TTS_VOICE = process.env.VISIONCLAUDE_TTS_VOICE || 'default'
+const LOCAL_TTS_LANG = process.env.VISIONCLAUDE_TTS_LANG || 'pt-BR'
+const LOCAL_TTS_TIMEOUT_MS = Number(process.env.VISIONCLAUDE_TTS_TIMEOUT_MS ?? 4000)
+const LOCAL_TTS_FORMAT = 'mp3_44100_128'
+
+async function synthesizeLocal(text: string, timeoutMs = LOCAL_TTS_TIMEOUT_MS): Promise<Buffer | undefined> {
+  if (!LOCAL_TTS_URL) return undefined
+  const started = Date.now()
+  try {
+    const resp = await fetch(
+      `${LOCAL_TTS_URL}/elevenlabs/v1/text-to-speech/${encodeURIComponent(LOCAL_TTS_VOICE)}?output_format=${LOCAL_TTS_FORMAT}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: text.slice(0, 2000), language_code: LOCAL_TTS_LANG, model_id: 'eleven_multilingual_v2' }),
+        signal: AbortSignal.timeout(timeoutMs),
+      }
+    )
+    if (!resp.ok) {
+      log(`Local TTS error: ${resp.status}`)
+      return undefined
+    }
+    const buf = Buffer.from(await resp.arrayBuffer())
+    log(`Local TTS ok: ${buf.length} bytes in ${Date.now() - started} ms`)
+    return buf.length > 1000 ? buf : undefined
+  } catch (e) {
+    log(`Local TTS failed or too slow (> ${timeoutMs} ms): ${e}`)
+    return undefined
+  }
+}
+
 // ── ElevenLabs TTS ──────────────────────────────────────────────────────────
 async function generateTTS(text: string): Promise<string | undefined> {
+  if (LOCAL_TTS_URL) {
+    const buf = await synthesizeLocal(text)
+    if (buf) {
+      mkdirSync(OUTBOX_DIR, { recursive: true })
+      const name = `tts-${Date.now()}.mp3`
+      writeFileSync(join(OUTBOX_DIR, name), buf)
+      return `/files/${name}`
+    }
+    // No audio: the app speaks with the iPhone voice (never falls through to a paid service).
+    return undefined
+  }
   if (!ELEVENLABS_KEY) return undefined
   try {
     const resp = await fetch(
@@ -494,9 +539,23 @@ Bun.serve({
         status: 'ok',
         mode: 'channel',
         clients: clients.size,
-        tts: !!ELEVENLABS_KEY,
+        tts: !!ELEVENLABS_KEY || !!LOCAL_TTS_URL,
+        tts_engine: LOCAL_TTS_URL ? 'local' : ELEVENLABS_KEY ? 'elevenlabs' : 'none',
         auth: 'required',
       })
+    }
+
+    // ── POST /tts {text} → audio/mpeg (local VoiceStudio), token required ──
+    if (url.pathname === '/tts' && req.method === 'POST') {
+      if (!checkAuth(req)) return unauthorized()
+      if (!LOCAL_TTS_URL) return Response.json({ error: 'local tts not configured' }, { status: 404 })
+      let body: { text?: string } = {}
+      try { body = await req.json() } catch { /* empty */ }
+      const text = String(body.text ?? '').trim()
+      if (!text) return Response.json({ error: 'text required' }, { status: 400 })
+      const buf = await synthesizeLocal(text, 15_000)
+      if (!buf) return Response.json({ error: 'tts failed' }, { status: 502 })
+      return new Response(buf, { headers: { 'content-type': 'audio/mpeg', 'content-length': String(buf.length) } })
     }
 
     // ── Local IP endpoint ─────────────────────────────────────────────

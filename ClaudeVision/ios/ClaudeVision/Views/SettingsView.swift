@@ -555,7 +555,33 @@ struct SettingsView: View {
                 settingIcon("ear", color: .green)
                 Picker("Escuta", selection: $config.listenMode) {
                     Text("Sempre (envia tudo o que ouvir)").tag("always")
-                    Text("Só com \"Hey Claude\"").tag("wake")
+                    Text("Só com \"Hey \(config.wakeWord)\"").tag("wake")
+                }
+            }
+
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 14) {
+                    settingIcon("speaker.wave.2", color: .green)
+                    Toggle("Voz do PC (VoiceStudio)", isOn: $config.usePCVoice)
+                }
+                Text("Ligado: se o servidor no PC tiver a voz local, ela fala a resposta. Se falhar ou demorar mais de 4 segundos, fala a voz do iPhone.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            if config.listenMode == "wake" {
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 14) {
+                        settingIcon("bubble.left.and.bubble.right", color: .green)
+                        Stepper(value: $config.conversationWindow, in: 0...60, step: 5) {
+                            Text("Conversa contínua: segundos para responder sem dizer o nome")
+                        }
+                    }
+                    Text(config.conversationWindow <= 0
+                         ? "Desligada: precisa dizer \"Hey \(config.wakeWord)\" a cada pergunta."
+                         : "Depois de cada resposta, você tem \(Int(config.conversationWindow)) s para falar sem dizer o nome. \"Encerrar \(config.wakeWord)\" ou um toque no touchpad fecham na hora. Um som curto avisa quando fecha.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 }
             }
 
@@ -572,7 +598,7 @@ struct SettingsView: View {
                     settingIcon("hand.tap", color: .green)
                     Toggle("Botão de captura fala com o Claude", isOn: $config.glassesButtons)
                 }
-                Text("Desligado: o touchpad e o botão de captura ficam só com a Meta (música, foto e vídeo). Fale com o Claude dizendo \"Hey Claude\". Diga \"Encerrar Claude\" ou toque uma vez no touchpad para pausar (a música volta à qualidade normal); \"Hey Claude\" retoma. Reconecte os óculos depois de mudar.")
+                Text("Desligado: o touchpad e o botão de captura ficam só com a Meta (música, foto e vídeo). Fale dizendo \"Hey \(config.wakeWord)\". Diga \"Encerrar \(config.wakeWord)\" ou toque uma vez no touchpad para pausar (a música volta à qualidade normal); \"Hey \(config.wakeWord)\" retoma. Reconecte os óculos depois de mudar.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

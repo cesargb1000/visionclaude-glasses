@@ -14,6 +14,26 @@ $server = 'C:\Ferramentas\visionclaude-glasses\ClaudeVision\channel\server.ts'
 $dados  = 'C:\Ferramentas\visionclaude-glasses\DADOS-DO-IPHONE.txt'
 $porta  = 18790
 
+# 0) Voz do PC (VoiceStudio, local e gratis). Se estiver instalado, liga so em 127.0.0.1 e espera ficar pronto.
+#    Sem ele (ou se nao subir), o servidor segue sem voz do PC e o app usa a voz do iPhone.
+$vsDir  = 'C:\Ferramentas\voicestudio'
+$vsCli  = Join-Path $vsDir 'app\resources\cli\voicestudio.exe'
+$vsUrl  = 'http://127.0.0.1:3900'
+$vozPC  = $false
+function Test-VoiceStudio { try { (Invoke-WebRequest -UseBasicParsing -Uri "$vsUrl/health" -TimeoutSec 3).StatusCode -eq 200 } catch { $false } }
+if (Test-Path $vsCli) {
+  if (-not (Test-VoiceStudio)) {
+    Write-Host 'Ligando o VoiceStudio (voz do PC)...'
+    # Qualquer comando que precisa do motor sobe o VoiceStudio em segundo plano (so neste computador).
+    Start-Process -FilePath $vsCli -ArgumentList 'status' -WindowStyle Hidden
+    Start-Process -FilePath $vsCli -ArgumentList 'engines','list' -WindowStyle Hidden
+    for ($i = 0; $i -lt 60 -and -not (Test-VoiceStudio); $i++) { Start-Sleep -Seconds 2 }
+  }
+  $vozPC = Test-VoiceStudio
+  if ($vozPC) { Write-Host 'Voz do PC (VoiceStudio): no ar.' -ForegroundColor Green }
+  else { Write-Host 'AVISO: VoiceStudio nao subiu. Os oculos vao falar com a voz do iPhone.' -ForegroundColor Yellow }
+}
+
 # 1) Bun
 $bun = $null
 $cmd = Get-Command bun -ErrorAction SilentlyContinue
@@ -66,6 +86,10 @@ $mcp = [ordered]@{ mcpServers = [ordered]@{ visionclaude = [ordered]@{
     VISIONCLAUDE_INBOX_DAYS = '7'
     USERPROFILE = $env:USERPROFILE
   } } } }
+if ($vozPC) {
+  $mcp.mcpServers.visionclaude.env['VISIONCLAUDE_TTS_URL'] = $vsUrl
+  $mcp.mcpServers.visionclaude.env['VISIONCLAUDE_TTS_LANG'] = 'pt-BR'
+}
 # OS-154f: se a configuracao da Alexa tem "activityDb", os oculos tambem gravam nesse registro compartilhado (where_ = Glasses).
 $confAlexa = Join-Path $env:USERPROFILE '.claude\channels\visionclaude-alexa\alexa-config.json'
 if (Test-Path $confAlexa) {

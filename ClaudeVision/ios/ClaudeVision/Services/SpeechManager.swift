@@ -439,15 +439,21 @@ class SpeechManager: NSObject, ObservableObject {
     }
 
     /// Play TTS audio from a remote URL (used in channel mode where server generates TTS)
-    func playRemoteAudio(url: URL, completion: @escaping () -> Void) {
+    /// `onFailure`: called instead of `completion` when the audio could not be fetched
+    /// (the caller then speaks the text with the iPhone voice).
+    func playRemoteAudio(url: URL, onFailure: (() -> Void)? = nil, completion: @escaping () -> Void) {
         isSpeaking = true
         Task {
             do {
-                let (data, response) = try await URLSession.shared.data(from: url)
-                guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
+                var req = URLRequest(url: url)
+                req.timeoutInterval = 4
+                let (data, response) = try await URLSession.shared.data(for: req)
+                guard let http = response as? HTTPURLResponse, http.statusCode == 200, data.count > 1000 else {
                     print("[Speech] Remote audio fetch failed")
-                    await MainActor.run { self.isSpeaking = false }
-                    completion()
+                    await MainActor.run {
+                        self.isSpeaking = false
+                        if let onFailure { onFailure() } else { completion() }
+                    }
                     return
                 }
                 print("[Speech] Playing remote audio: \(data.count) bytes from \(url.lastPathComponent)")
@@ -460,8 +466,10 @@ class SpeechManager: NSObject, ObservableObject {
                 }
             } catch {
                 print("[Speech] Remote audio error: \(error)")
-                await MainActor.run { self.isSpeaking = false }
-                completion()
+                await MainActor.run {
+                    self.isSpeaking = false
+                    if let onFailure { onFailure() } else { completion() }
+                }
             }
         }
     }
@@ -545,10 +553,10 @@ class SpeechManager: NSObject, ObservableObject {
         utterance.voice = AVSpeechSynthesisVoice(language: language)
         utterance.rate = AVSpeechUtteranceDefaultSpeechRate
 
-        if let premiumVoice = AVSpeechSynthesisVoice.speechVoices().first(where: {
-            $0.language == language && $0.quality == .enhanced
-        }) {
-            utterance.voice = premiumVoice
+        // Best installed voice for the language: premium first, then enhanced.
+        let voices = AVSpeechSynthesisVoice.speechVoices().filter { $0.language == language }
+        if let best = voices.first(where: { $0.quality == .premium }) ?? voices.first(where: { $0.quality == .enhanced }) {
+            utterance.voice = best
         }
 
         appleSynthesizer.speak(utterance)

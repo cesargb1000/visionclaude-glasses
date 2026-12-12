@@ -6,7 +6,7 @@ import UIKit
 enum SessionState: String {
     case disconnected = "Desconectado"
     case idle = "Pronto"
-    case standby = "Esperando \"Hey Claude\""
+    case standby = "Esperando a palavra de ativação"
     case listening = "Ouvindo"
     case thinking = "Pensando"
     case speaking = "Falando"
@@ -124,10 +124,15 @@ class SessionViewModel: ObservableObject {
                 self.lastReplyAsked = text.trimmingCharacters(in: .whitespacesAndNewlines).hasSuffix("?")
                 self.isProcessing = false
 
-                if let audioUrl, let url = URL(string: audioUrl) {
-                    // Play TTS audio from channel server
+                if self.config.usePCVoice, let audioUrl, let url = URL(string: audioUrl) {
+                    // Play TTS audio from the channel server (PC voice); iPhone voice if it fails.
                     self.state = .speaking
-                    self.speechManager.playRemoteAudio(url: url) { [weak self] in
+                    self.speechManager.playRemoteAudio(url: url, onFailure: { [weak self] in
+                        guard let self else { return }
+                        print("[Session] PC voice failed; using the iPhone voice")
+                        self.speechManager.speak(text)
+                        self.observeSpeechCompletion()
+                    }) { [weak self] in
                         Task { @MainActor in
                             guard let self, self.isConnected, self.state == .speaking else { return }
                             self.startListening(followUp: true)
@@ -341,8 +346,13 @@ class SessionViewModel: ObservableObject {
     }
 
     func startListening(followUp: Bool) {
-        // After each reply go back to waiting only for the wake word (no open follow-up window),
-        // so nothing is sent to Claude without "Hey Claude".
+        // After each reply: open the conversation window (default 15 s) in which the next
+        // sentence is sent without the wake word. 0 = off. Outside the window nothing is sent
+        // without the wake word.
+        if followUp, wakeMode, config.conversationWindow > 0, !rayBanManager.isPaused {
+            armed = true
+            scheduleDisarm(after: config.conversationWindow)
+        }
         startListening()
     }
 
@@ -406,12 +416,18 @@ class SessionViewModel: ObservableObject {
     }
 
     /// "End Claude" / "Stop Claude" / "Encerrar Claude" (with or without "Hey").
-    static func isEndCommand(_ text: String) -> Bool {
+    /// "Encerrar Jarvis" / "Pare Jarvis" also work: the configured wake word counts as the name.
+    static func isEndCommand(_ text: String, wakeWord: String = "Claude") -> Bool {
         let t = text.lowercased()
             .components(separatedBy: CharacterSet.letters.inverted)
             .filter { !$0.isEmpty }
             .joined(separator: " ")
-        let names = ["claude", "claud"]
+        var names = ["claude", "claud"]
+        let w = wakeWord.lowercased()
+            .components(separatedBy: CharacterSet.letters.inverted)
+            .filter { !$0.isEmpty }
+            .joined(separator: " ")
+        if !w.isEmpty, !w.contains(" ") { names.append(w) }
         let verbs = ["end", "stop", "encerrar", "encerra", "encerre", "parar", "pare"]
         let words = t.split(separator: " ").map(String.init)
         guard words.count <= 4, let first = words.first(where: { !["hey", "ok", "okay", "ei", "oi"].contains($0) }),
@@ -424,6 +440,8 @@ class SessionViewModel: ObservableObject {
     /// Touch the touchpad once again to resume.
     func endClaude() {
         print("[Session] End Claude command: pausing the glasses session")
+        // Closes the conversation window right away (with the closing chime if it was open).
+        disarm(tone: true)
         armTimer?.invalidate()
         armed = false
         speechManager.stopSpeaking()
@@ -509,6 +527,14 @@ class SessionViewModel: ObservableObject {
     }
 
     private func setupBindings() {
+        // A touchpad tap pauses the glasses session: that also closes the conversation window now.
+        rayBanManager.$isPaused
+            .removeDuplicates()
+            .filter { $0 }
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in self?.disarm(tone: true) }
+            .store(in: &cancellables)
+
         // When the glasses' audio link comes back, get the mic going again right away.
         NotificationCenter.default.publisher(for: AVAudioSession.routeChangeNotification)
             .receive(on: RunLoop.main)
@@ -546,7 +572,7 @@ class SessionViewModel: ObservableObject {
         speechManager.onSpeechPause = { [weak self] text in
             Task { @MainActor in
                 guard let self else { return }
-                if Self.isEndCommand(text) {
+                if Self.isEndCommand(text, wakeWord: self.config.wakeWord) {
                     self.endClaude()
                     return
                 }
