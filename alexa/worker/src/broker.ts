@@ -3,7 +3,7 @@
 // e e apagada ao ser falada. Nada de texto em disco, nada de log.
 
 export const FALAS = {
-  desligado: 'O Volt está desligado agora.',
+  desligado: 'O Bolt está desligado agora.',
   pensando: 'Ainda estou pensando. Diga: e aí.',
   repromptPensando: 'Diga: e aí, para eu falar a resposta.',
   nadaPendente: 'Não tenho nenhuma resposta guardada. Diga: quero saber, e a sua pergunta.',
