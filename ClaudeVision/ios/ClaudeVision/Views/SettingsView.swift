@@ -564,7 +564,7 @@ struct SettingsView: View {
                     settingIcon("speaker.wave.2", color: .green)
                     Toggle("Voz do PC (VoiceStudio)", isOn: $config.usePCVoice)
                 }
-                Text("Ligado: se o servidor no PC tiver a voz local, ela fala a resposta. Se falhar ou demorar mais de 4 segundos, fala a voz do iPhone.")
+                Text("Ligado: se o servidor no PC tiver a voz local, ela fala a resposta. A voz vem frase por frase; uma frase que falhar ou demorar mais de 8 segundos sai com a voz do iPhone.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -606,7 +606,7 @@ struct SettingsView: View {
                     settingIcon("text.bubble", color: .green)
                     Text("Palavra de ativação")
                     Spacer()
-                    TextField("Claude", text: $config.wakeWord)
+                    TextField("Jarvis", text: $config.wakeWord)
                         .multilineTextAlignment(.trailing)
                         .autocorrectionDisabled()
                         .foregroundStyle(.secondary)

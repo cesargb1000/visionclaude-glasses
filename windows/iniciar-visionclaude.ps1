@@ -20,7 +20,7 @@ $vsDir  = 'C:\Ferramentas\voicestudio'
 $vsCli  = Join-Path $vsDir 'app\resources\cli\voicestudio.exe'
 $vsUrl  = 'http://127.0.0.1:3900'
 $vozPC  = $false
-$vsVoz  = '8c89db87'   # voz masculina "Jarvis BR" criada no VoiceStudio (descricao: male, middle-aged, moderate pitch; pt-BR)
+$vsVoz  = '70bdaa8d'   # voz "BR cadu" clonada no VoiceStudio (referencia CC0, pt-BR); trocar pelo id da opcao que o Cesar escolher
 function Test-VoiceStudio { try { (Invoke-RestMethod -Uri "$vsUrl/health" -TimeoutSec 3).status -eq 'ok' } catch { $false } }
 if (Test-Path $vsCli) {
   if (-not (Test-VoiceStudio)) {

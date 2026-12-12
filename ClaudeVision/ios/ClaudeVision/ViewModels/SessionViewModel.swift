@@ -124,8 +124,17 @@ class SessionViewModel: ObservableObject {
                 self.lastReplyAsked = text.trimmingCharacters(in: .whitespacesAndNewlines).hasSuffix("?")
                 self.isProcessing = false
 
-                if self.config.usePCVoice, let audioUrl, let url = URL(string: audioUrl) {
-                    // Play TTS audio from the channel server (PC voice); iPhone voice if it fails.
+                if self.config.usePCVoice, let audioUrl, let url = URL(string: audioUrl), url.path == "/tts" {
+                    // PC voice (VoiceStudio), sentence by sentence; a failed sentence uses the iPhone voice.
+                    self.state = .speaking
+                    self.speechManager.speakViaPC(text: text, endpoint: url) { [weak self] in
+                        Task { @MainActor in
+                            guard let self, self.isConnected, self.state == .speaking else { return }
+                            self.startListening(followUp: true)
+                        }
+                    }
+                } else if self.config.usePCVoice, let audioUrl, let url = URL(string: audioUrl) {
+                    // Play TTS audio from the channel server (ElevenLabs file); iPhone voice if it fails.
                     self.state = .speaking
                     self.speechManager.playRemoteAudio(url: url, onFailure: { [weak self] in
                         guard let self else { return }
@@ -325,6 +334,8 @@ class SessionViewModel: ObservableObject {
     private var micFailures = 0
     private var currentRequestId: UUID?
     private var armTimer: Timer?
+    /// The app must come back PAUSED (start, reconnect): pause as soon as the glasses session is started.
+    private var needsInitialPause = false
     /// The last reply ended with a question, so a follow-up is expected.
     private var lastReplyAsked = false
 
@@ -339,12 +350,14 @@ class SessionViewModel: ObservableObject {
             guard let self, self.isConnected, !self.speechManager.isListening,
                   !self.speechManager.isSpeaking, !self.isProcessing else { return }
             print("[Session] Auto-starting listening")
-            self.startListening()
             // Two states only: in wake mode the app starts PAUSED (glasses mic free, music normal);
-            // only the iPhone mic listens for the wake word until it is heard.
+            // only the iPhone mic listens for the wake word until it is heard. Pause first, then the
+            // mic. If the glasses session is not started yet, the pause is retried when it starts.
             if self.wakeMode, !self.armed, !self.rayBanManager.isPaused {
+                self.needsInitialPause = true
                 self.rayBanManager.pauseSession()
             }
+            self.startListening()
         }
     }
 
@@ -373,9 +386,9 @@ class SessionViewModel: ObservableObject {
         armTimer = Timer.scheduledTimer(withTimeInterval: seconds, repeats: false) { [weak self] _ in
             Task { @MainActor in
                 guard let self, self.armed else { return }
-                // Talking, waiting for a reply or hearing one: not idle yet.
-                if self.isProcessing || self.speechManager.isSpeaking
-                    || !self.speechManager.transcribedText.trimmingCharacters(in: .whitespaces).isEmpty {
+                // Waiting for a reply or hearing one: not idle yet (both end by themselves).
+                // Speech restarts the timer through the transcription sink, so old text never blocks the pause.
+                if self.isProcessing || self.speechManager.isSpeaking {
                     self.scheduleIdlePause()
                     return
                 }
@@ -483,6 +496,7 @@ class SessionViewModel: ObservableObject {
         // Longest first, so "Mark's" isn't cut short at "Mark".
         if w == "mars" { variants += ["mars's", "mark's", "mar's", "mars'", "marks", "mark"] }
         if w == "claude" { variants += ["claude's", "claud"] }
+        if w == "jarvis" { variants += ["jarvis's", "jarves", "jarvez", "jarbis"] }
         variants.append(NSRegularExpression.escapedPattern(for: w))
         let pattern = "^\\W*(?:(?:hey|hi|hay|okay|ok|yo|ei|eai|e aí|oi|olá|ola|fala)[\\s,]+)?(?:" + variants.joined(separator: "|") + ")\\b[\\s,.!?:;-]*"
         guard let re = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else { return nil }
@@ -533,16 +547,48 @@ class SessionViewModel: ObservableObject {
     }
 
     private func setupBindings() {
-        // Two states: a touchpad tap (or any pause of the glasses session) = PAUSED, with the chime;
-        // the session coming back (touchpad again, or the wake word) = ACTIVE.
+        // Two states: a touchpad tap (or any pause of the glasses session) = PAUSED, with the chime.
         rayBanManager.$isPaused
             .removeDuplicates()
-            .dropFirst()
+            .filter { $0 }
             .receive(on: RunLoop.main)
-            .sink { [weak self] paused in
+            .sink { [weak self] _ in
+                guard let self else { return }
+                self.needsInitialPause = false
+                if self.wakeMode { self.disarm(tone: true) }
+            }
+            .store(in: &cancellables)
+        // Back to ACTIVE only on a real resume (paused -> started, touchpad or wake word), never on
+        // stopped / disconnect / reconnect.
+        rayBanManager.onResumedFromPause = { [weak self] in
+            Task { @MainActor in
+                guard let self, self.wakeMode, self.isConnected else { return }
+                self.activate()
+            }
+        }
+        // Session ended (glasses off, disconnected): PAUSED, and PAUSED again after reconnecting.
+        rayBanManager.onSessionStopped = { [weak self] in
+            Task { @MainActor in
                 guard let self, self.wakeMode else { return }
-                if paused { self.disarm(tone: true) }
-                else if self.isConnected { self.activate() }
+                self.disarm(tone: false)
+                self.needsInitialPause = true
+            }
+        }
+        rayBanManager.onSessionStarted = { [weak self] in
+            Task { @MainActor in
+                guard let self, self.wakeMode, self.needsInitialPause, !self.armed,
+                      !self.rayBanManager.isPaused else { return }
+                print("[Session] Glasses session started: pausing (initial state)")
+                self.rayBanManager.pauseSession()
+            }
+        }
+        // Any speech while ACTIVE restarts the idle timer.
+        speechManager.$transcribedText
+            .receive(on: RunLoop.main)
+            .filter { !$0.isEmpty }
+            .sink { [weak self] _ in
+                guard let self, self.armed else { return }
+                self.scheduleIdlePause()
             }
             .store(in: &cancellables)
 

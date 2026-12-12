@@ -44,6 +44,12 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
     var buttonsEnabled = false
     /// True while the glasses session is paused (single touchpad tap, or "End Claude").
     @Published private(set) var isPaused = false
+    /// The session came back from a pause (touchpad tap, or resume()): paused -> started only.
+    var onResumedFromPause: (() -> Void)?
+    /// The session reached .started (any reason).
+    var onSessionStarted: (() -> Void)?
+    /// The session ended (.stopped): glasses off, disconnected.
+    var onSessionStopped: (() -> Void)?
 
     /// Pause the glasses session (same as a single touchpad tap). The state change
     /// arrives through `handleSessionState`, which moves the mic off HFP.
@@ -264,11 +270,14 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
             // Glasses are ready: buttons and mic on, camera off until it's needed.
             sessionAttempts = 0
             connectionStatus = .connected
+            let resumed = isPaused
             if isPaused {
                 // Resumed: back to the glasses mic.
                 isPaused = false
                 AudioSessionManager.shared.useGlassesMic()
             }
+            if resumed { onResumedFromPause?() }
+            onSessionStarted?()
             if let session = deviceSession { startInputs(session) }
             if cameraAfterRestart || keepCameraOn {
                 cameraAfterRestart = false
@@ -279,6 +288,7 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
             isPaused = true
             AudioSessionManager.shared.usePhoneMic()
         case .stopped:
+            onSessionStopped?()
             if isPaused {
                 isPaused = false
                 AudioSessionManager.shared.useGlassesMic()

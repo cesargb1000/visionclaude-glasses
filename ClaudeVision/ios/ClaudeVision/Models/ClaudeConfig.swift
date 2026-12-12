@@ -26,7 +26,7 @@ struct ClaudeConfig: Codable {
     /// "Hey Claude" (or the wake word), right after a glasses button press, or as
     /// a quick follow-up to a reply.
     var listenMode: String = "wake"
-    var wakeWord: String = "Claude"
+    var wakeWord: String = "Jarvis"
     /// Use the glasses' capture button / touchpad / action button to talk to Claude.
     /// Off by default: the capture button then stays only with Meta (photo/video).
     /// Takes effect the next time the glasses session starts.

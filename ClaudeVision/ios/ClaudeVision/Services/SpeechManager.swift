@@ -432,6 +432,8 @@ class SpeechManager: NSObject, ObservableObject {
     }
 
     func stopSpeaking() {
+        pcVoiceTask?.cancel()
+        pcVoiceTask = nil
         stopStream()
         AudioDataPlayer.shared.stop()
         appleSynthesizer.stopSpeaking(at: .immediate)
@@ -471,6 +473,76 @@ class SpeechManager: NSObject, ObservableObject {
                     if let onFailure { onFailure() } else { completion() }
                 }
             }
+        }
+    }
+
+    // MARK: - PC voice, sentence by sentence
+
+    private var pcVoiceTask: Task<Void, Never>?
+    private var appleDone: (() -> Void)?
+
+    /// Splits a reply into sentences; very short pieces are glued to the next one.
+    static func sentences(of text: String) -> [String] {
+        var parts: [String] = []
+        let clean = String(text.prefix(2000))
+        clean.enumerateSubstrings(in: clean.startIndex..., options: .bySentences) { sub, _, _, _ in
+            if let s = sub?.trimmingCharacters(in: .whitespacesAndNewlines), !s.isEmpty { parts.append(s) }
+        }
+        if parts.isEmpty { parts = [clean.trimmingCharacters(in: .whitespacesAndNewlines)].filter { !$0.isEmpty } }
+        var out: [String] = []
+        var carry = ""
+        for p in parts {
+            let joined = carry.isEmpty ? p : carry + " " + p
+            if joined.count < 20 { carry = joined } else { out.append(joined); carry = "" }
+        }
+        if !carry.isEmpty { if out.isEmpty { out.append(carry) } else { out[out.count - 1] += " " + carry } }
+        return out
+    }
+
+    /// Speaks `text` with the PC voice (POST to the channel server's /tts), one sentence at a time:
+    /// sentence N+1 is generated while N plays. A sentence that fails (8 s) is spoken with the
+    /// iPhone voice instead; the rest still use the PC voice.
+    func speakViaPC(text: String, endpoint: URL, completion: @escaping () -> Void) {
+        stopSpeaking()
+        let parts = Self.sentences(of: text)
+        guard !parts.isEmpty else { completion(); return }
+        isSpeaking = true
+        pcVoiceTask = Task { [weak self] in
+            func fetch(_ s: String) -> Task<Data?, Never> {
+                Task.detached {
+                    var req = URLRequest(url: endpoint)
+                    req.httpMethod = "POST"
+                    req.timeoutInterval = 8
+                    req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+                    req.httpBody = try? JSONSerialization.data(withJSONObject: ["text": s])
+                    guard let (data, resp) = try? await URLSession.shared.data(for: req),
+                          (resp as? HTTPURLResponse)?.statusCode == 200, data.count > 1000 else { return nil }
+                    return data
+                }
+            }
+            var next: Task<Data?, Never>? = fetch(parts[0])
+            let started = Date()
+            for i in parts.indices {
+                guard !Task.isCancelled, let self else { return }
+                let data = await next?.value
+                next = i + 1 < parts.count ? fetch(parts[i + 1]) : nil
+                if Task.isCancelled { return }
+                if let data {
+                    if i == 0 { print("[Speech] PC voice started after \(Int(Date().timeIntervalSince(started) * 1000)) ms") }
+                    await withCheckedContinuation { (c: CheckedContinuation<Void, Never>) in
+                        AudioDataPlayer.shared.play(data: data) { c.resume() }
+                    }
+                } else {
+                    print("[Speech] PC voice failed for sentence \(i + 1); using the iPhone voice for it")
+                    await withCheckedContinuation { (c: CheckedContinuation<Void, Never>) in
+                        self.appleDone = { c.resume() }
+                        self.speakWithApple(parts[i])
+                    }
+                }
+            }
+            guard !Task.isCancelled, let self else { return }
+            self.isSpeaking = false
+            completion()
         }
     }
 
@@ -572,13 +644,22 @@ class SpeechManager: NSObject, ObservableObject {
 extension SpeechManager: AVSpeechSynthesizerDelegate {
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
         Task { @MainActor in
+            if let done = self.appleDone {
+                // One sentence of a PC-voice reply: the loop in speakViaPC goes on with the next.
+                self.appleDone = nil
+                done()
+                return
+            }
             self.isSpeaking = false
             self.onSpeechFinished?()
         }
     }
 
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
-        Task { @MainActor in self.isSpeaking = false }
+        Task { @MainActor in
+            if let done = self.appleDone { self.appleDone = nil; done() }
+            self.isSpeaking = false
+        }
     }
 }
 
