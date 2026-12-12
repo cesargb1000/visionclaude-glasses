@@ -23,9 +23,9 @@ function slug(w: string): string {
 
 export const QUESTION_INTENTS: Record<string, string> = { PerguntarIntent: '' }
 for (const w of CARRIERS) {
-  // "e" e "é" viram o mesmo slug: o segundo ganha um numero para nao sobrescrever o primeiro.
+  // "e" e "é" viram o mesmo slug: o segundo ganha uma letra para nao sobrescrever o primeiro.
   let n = 'Q_' + slug(w), k = 2
-  while (QUESTION_INTENTS[n] !== undefined) n = 'Q_' + slug(w) + '_' + k++
+  while (QUESTION_INTENTS[n] !== undefined) n = 'Q_' + slug(w) + '_' + String.fromCharCode(96 + k++) // a Alexa nao aceita numero no nome
   QUESTION_INTENTS[n] = w
 }
 
