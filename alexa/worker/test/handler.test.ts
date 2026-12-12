@@ -103,7 +103,7 @@ describe('conversa', () => {
     const r = await p
     const j = (await r.json()) as any
     expect(j.response.outputSpeech.text).toBe('Quatro.')
-    expect(j.response.shouldEndSession).toBe(true)
+    expect(j.response.shouldEndSession).toBe(false) // sessao fica aberta para emendar outra pergunta
   })
   test('demora: "ainda estou pensando" com sessao aberta; depois "e ai" fala a resposta', async () => {
     const { deps, core } = mk(60)

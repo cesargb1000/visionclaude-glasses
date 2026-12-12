@@ -88,7 +88,7 @@ export class BrokerCore {
     })
   }
 
-  private speak(text: string): AskOut { return { status: 'ok', speech: text, end: true } }
+  private speak(text: string): AskOut { return { status: 'ok', speech: text, end: false } } // sessao fica aberta uns segundos: da para emendar outra pergunta sem dizer o nome
   private thinking(): AskOut { return { status: 'ok', speech: FALAS.pensando, end: false, reprompt: FALAS.repromptPensando } }
 
   async handle(a: AskIn): Promise<AskOut> {

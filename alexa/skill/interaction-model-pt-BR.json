@@ -69,7 +69,7 @@
           ]
         },
         {
-          "name": "PerguntaQue",
+          "name": "Q_que",
           "slots": [
             {
               "name": "pergunta",
@@ -81,7 +81,7 @@
           ]
         },
         {
-          "name": "PerguntaOQue",
+          "name": "Q_o_que",
           "slots": [
             {
               "name": "pergunta",
@@ -93,7 +93,7 @@
           ]
         },
         {
-          "name": "PerguntaQual",
+          "name": "Q_qual",
           "slots": [
             {
               "name": "pergunta",
@@ -105,7 +105,7 @@
           ]
         },
         {
-          "name": "PerguntaQuais",
+          "name": "Q_quais",
           "slots": [
             {
               "name": "pergunta",
@@ -117,7 +117,7 @@
           ]
         },
         {
-          "name": "PerguntaQuem",
+          "name": "Q_quem",
           "slots": [
             {
               "name": "pergunta",
@@ -129,7 +129,7 @@
           ]
         },
         {
-          "name": "PerguntaComo",
+          "name": "Q_como",
           "slots": [
             {
               "name": "pergunta",
@@ -141,7 +141,7 @@
           ]
         },
         {
-          "name": "PerguntaQuando",
+          "name": "Q_quando",
           "slots": [
             {
               "name": "pergunta",
@@ -153,7 +153,7 @@
           ]
         },
         {
-          "name": "PerguntaOnde",
+          "name": "Q_onde",
           "slots": [
             {
               "name": "pergunta",
@@ -165,7 +165,19 @@
           ]
         },
         {
-          "name": "PerguntaQuanto",
+          "name": "Q_aonde",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "aonde {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_quanto",
           "slots": [
             {
               "name": "pergunta",
@@ -177,7 +189,19 @@
           ]
         },
         {
-          "name": "PerguntaQuantos",
+          "name": "Q_quanta",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "quanta {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_quantos",
           "slots": [
             {
               "name": "pergunta",
@@ -189,7 +213,19 @@
           ]
         },
         {
-          "name": "PerguntaPorQue",
+          "name": "Q_quantas",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "quantas {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_por_que",
           "slots": [
             {
               "name": "pergunta",
@@ -198,6 +234,1158 @@
           ],
           "samples": [
             "por que {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_porque",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "porque {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_pra_que",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "pra que {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_para_que",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "para que {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_sera_que",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "será que {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_e_verdade_que",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "é verdade que {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_e",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "é {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_esta",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "está {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_tem",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "tem {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_existe",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "existe {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_vai",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "vai {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_vale",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "vale {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_posso",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "posso {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_devo",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "devo {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_consigo",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "consigo {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_da_pra",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "dá pra {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_voce",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "você {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_voce_sabe",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "você sabe {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_sabe",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "sabe {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_e_se",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "e se {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_se",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "se {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_me_diga",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "me diga {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_diga",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "diga {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_me_fala",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "me fala {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_me_fale",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "me fale {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_fala",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "fala {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_fale",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "fale {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_me_explica",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "me explica {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_me_explique",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "me explique {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_explica",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "explica {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_explique",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "explique {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_me_conta",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "me conta {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_me_conte",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "me conte {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_conta",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "conta {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_conte",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "conte {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_pesquisa",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "pesquisa {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_pesquise",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "pesquise {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_procura",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "procura {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_procure",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "procure {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_busca",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "busca {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_busque",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "busque {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_traduz",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "traduz {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_traduza",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "traduza {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_calcula",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "calcula {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_calcule",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "calcule {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_resume",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "resume {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_resuma",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "resuma {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_compara",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "compara {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_compare",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "compare {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_me_ajuda",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "me ajuda {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_me_ajude",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "me ajude {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_me_sugere",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "me sugere {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_me_sugira",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "me sugira {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_sugira",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "sugira {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_me_recomenda",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "me recomenda {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_me_recomende",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "me recomende {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_recomende",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "recomende {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_me_da",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "me dá {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_me_de",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "me dê {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_le",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "lê {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_leia",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "leia {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_abre",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "abre {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_abra",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "abra {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_olha",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "olha {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_olhe",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "olhe {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_veja",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "veja {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_verifica",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "verifica {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_verifique",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "verifique {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_confere",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "confere {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_confira",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "confira {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_lembra",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "lembra {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_lembre",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "lembre {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_anota",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "anota {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_anote",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "anote {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_escreve",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "escreve {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_escreva",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "escreva {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_faz",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "faz {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_faca",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "faça {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_cria",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "cria {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_crie",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "crie {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_manda",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "manda {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_mande",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "mande {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_preciso",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "preciso {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_quero",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "quero {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_queria",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "queria {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_gostaria_de",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "gostaria de {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_to",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "tô {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_estou",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "estou {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_eu",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "eu {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_e_2",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "e {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_e_o",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "e o {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_e_a",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "e a {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_e_os",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "e os {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_e_as",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "e as {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_mas",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "mas {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_entao",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "então {pergunta}"
+          ]
+        },
+        {
+          "name": "Q_agora",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "agora {pergunta}"
           ]
         }
       ],
