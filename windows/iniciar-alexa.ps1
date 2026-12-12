@@ -120,7 +120,7 @@ function Para-Regra($pasta) {
 $permitidas = @((Para-Regra (Join-Path $sessao 'leitura')))
 $addDir = @()
 if ($PastaLeitura) { $permitidas += (Para-Regra $PastaLeitura); $addDir = @('--add-dir', (Resolve-Path $PastaLeitura).Path) }
-$allow = ($permitidas | ForEach-Object { "      `"Read(//$_/**)`"" }) -join ",`n"
+$allow = ''   # 12/12/2026: o Cesar liberou tudo; leitura e o resto ficam com o modo auto (sem lista de pastas)
 $perfilUsuario = $env:USERPROFILE
 $home_ = $perfilUsuario.Substring(0, 1).ToLower() + $perfilUsuario.Substring(2).Replace('\', '/')
 $cfg = (Get-Content (Join-Path $modelo 'settings.local.modelo.json') -Raw).Replace('__ALLOW_READ__', $allow).Replace('__HOME__', $home_)
@@ -144,12 +144,10 @@ if ($conf.activityDb) { $envMcp['VISIONCLAUDE_ACTIVITY_DB'] = [string]$conf.acti
 $mcp = [ordered]@{ mcpServers = [ordered]@{ visionclaude = [ordered]@{ command = $bun; args = @($server); env = $envMcp } } }
 [IO.File]::WriteAllText((Join-Path $sessao '.mcp.json'), ($mcp | ConvertTo-Json -Depth 6), (New-Object System.Text.UTF8Encoding($false)))
 
-# 6) Ambiente da sessao travada (perfil separado: sem MCPs, plugins, skills, ganchos, CLAUDE.md e memoria do Cesar)
-$env:CLAUDE_CONFIG_DIR = $perfil
-$env:ENABLE_CLAUDEAI_MCP_SERVERS = 'false'
-$env:CLAUDE_CODE_MCP_ALLOWLIST_ENV = '1'
-$env:ENABLE_TOOL_SEARCH = 'false'
-$env:CLAUDE_CODE_DISABLE_AUTO_MEMORY = '1'
+# 6) Ambiente da sessao
+# 12/12/2026: o Cesar pediu acesso total na Alexa ("pode liberar tudo"). A sessao usa o perfil normal dele
+# (CLAUDE.md, memorias, ganchos como a trava do cofre, conectores) e o modo auto, nunca permissao total.
+# A trava de quem fala continua: voz nao reconhecida nem chega ao Claude (alexa-bridge.ts).
 Remove-Item Env:ANTHROPIC_API_KEY -ErrorAction SilentlyContinue
 Remove-Item Env:ANTHROPIC_AUTH_TOKEN -ErrorAction SilentlyContinue
 Remove-Item Env:CLAUDE_CODE_OAUTH_TOKEN -ErrorAction SilentlyContinue
@@ -167,10 +165,8 @@ Write-Host ''
 if ($SoPreparar) { Write-Host 'Modo -SoPreparar: Claude nao foi aberto.'; return }
 Set-Location $sessao
 
-# --tools: so Read e WebSearch. Sem --add-dir da pasta de fotos dos oculos.
+# Todas as ferramentas, modo auto (o verificador barra o que for perigoso).
 & claude --model sonnet `
-  --permission-mode dontAsk `
-  --tools "Read,WebSearch" `
+  --permission-mode auto `
   @addDir `
-  --disable-slash-commands `
   --dangerously-load-development-channels server:visionclaude
