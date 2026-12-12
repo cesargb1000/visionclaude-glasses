@@ -448,6 +448,8 @@ class SessionViewModel: ObservableObject {
             .filter { !$0.isEmpty }
             .joined(separator: " ")
         if !w.isEmpty, !w.contains(" ") { names.append(w) }
+        // Same spellings that wake the app (see stripWakeWord), so "Encerrar Jarbis" also pauses.
+        if w == "jarvis" { names += ["jarves", "jarvez", "jarbis"] }
         let verbs = ["end", "stop", "encerrar", "encerra", "encerre", "parar", "pare"]
         let words = t.split(separator: " ").map(String.init)
         guard words.count <= 4, let first = words.first(where: { !["hey", "ok", "okay", "ei", "oi"].contains($0) }),
