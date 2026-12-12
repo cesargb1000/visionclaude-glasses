@@ -1380,6 +1380,450 @@
           "samples": [
             "agora {pergunta}"
           ]
+        },
+        {
+          "name": "QQ_dia",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "dia {pergunta}"
+          ]
+        },
+        {
+          "name": "QQ_dias",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "dias {pergunta}"
+          ]
+        },
+        {
+          "name": "QQ_horas",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "horas {pergunta}"
+          ]
+        },
+        {
+          "name": "QQ_hora",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "hora {pergunta}"
+          ]
+        },
+        {
+          "name": "QQ_horario",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "horário {pergunta}"
+          ]
+        },
+        {
+          "name": "QQ_tempo",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "tempo {pergunta}"
+          ]
+        },
+        {
+          "name": "QQ_ano",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "ano {pergunta}"
+          ]
+        },
+        {
+          "name": "QQ_mes",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "mês {pergunta}"
+          ]
+        },
+        {
+          "name": "QQ_semana",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "semana {pergunta}"
+          ]
+        },
+        {
+          "name": "QQ_data",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "data {pergunta}"
+          ]
+        },
+        {
+          "name": "QQ_time",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "time {pergunta}"
+          ]
+        },
+        {
+          "name": "QQ_filme",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "filme {pergunta}"
+          ]
+        },
+        {
+          "name": "QQ_serie",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "série {pergunta}"
+          ]
+        },
+        {
+          "name": "QQ_musica",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "música {pergunta}"
+          ]
+        },
+        {
+          "name": "QQ_livro",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "livro {pergunta}"
+          ]
+        },
+        {
+          "name": "QQ_lugar",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "lugar {pergunta}"
+          ]
+        },
+        {
+          "name": "QQ_tipo",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "tipo {pergunta}"
+          ]
+        },
+        {
+          "name": "QQ_idade",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "idade {pergunta}"
+          ]
+        },
+        {
+          "name": "QQ_temperatura",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "temperatura {pergunta}"
+          ]
+        },
+        {
+          "name": "QQ_tal",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "tal {pergunta}"
+          ]
+        },
+        {
+          "name": "QQ_cor",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "cor {pergunta}"
+          ]
+        },
+        {
+          "name": "QQ_comida",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "comida {pergunta}"
+          ]
+        },
+        {
+          "name": "QQ_noticia",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "notícia {pergunta}"
+          ]
+        },
+        {
+          "name": "QQ_noticias",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "notícias {pergunta}"
+          ]
+        },
+        {
+          "name": "QQ_numero",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "número {pergunta}"
+          ]
+        },
+        {
+          "name": "QQ_jogo",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "jogo {pergunta}"
+          ]
+        },
+        {
+          "name": "QQ_canal",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "canal {pergunta}"
+          ]
+        },
+        {
+          "name": "QQ_roupa",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "roupa {pergunta}"
+          ]
+        },
+        {
+          "name": "QQ_presente",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "presente {pergunta}"
+          ]
+        },
+        {
+          "name": "QQ_remedio",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "remédio {pergunta}"
+          ]
+        },
+        {
+          "name": "QQ_cidade",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "cidade {pergunta}"
+          ]
+        },
+        {
+          "name": "QQ_pais",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "país {pergunta}"
+          ]
+        },
+        {
+          "name": "QQ_lingua",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "língua {pergunta}"
+          ]
+        },
+        {
+          "name": "QQ_nome",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "nome {pergunta}"
+          ]
+        },
+        {
+          "name": "QQ_marca",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "marca {pergunta}"
+          ]
+        },
+        {
+          "name": "QQ_carro",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "carro {pergunta}"
+          ]
+        },
+        {
+          "name": "QQ_restaurante",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "restaurante {pergunta}"
+          ]
         }
       ],
       "types": []

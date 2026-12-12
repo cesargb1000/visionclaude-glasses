@@ -21,13 +21,27 @@ function slug(w: string): string {
   return w.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-zA-Z]+/g, '_')
 }
 
+// "Alexa, pergunte ao Volt QUE dia e hoje": a Alexa engole o "que" logo depois do nome da skill e manda so
+// "dia e hoje". Estas palavras costumam vir depois do "que": a intent delas devolve "que " na frente.
+export const QUE_WORDS: string[] = [
+  'dia', 'dias', 'horas', 'hora', 'horário', 'tempo', 'ano', 'mês', 'semana', 'data', 'time', 'filme', 'série',
+  'música', 'livro', 'lugar', 'tipo', 'idade', 'temperatura', 'tal', 'cor', 'comida', 'notícia', 'notícias', 'número',
+  'jogo', 'canal', 'roupa', 'presente', 'remédio', 'cidade', 'país', 'língua', 'nome', 'marca', 'carro', 'restaurante',
+]
+
+// nome da intent -> texto que volta na frente da pergunta
 export const QUESTION_INTENTS: Record<string, string> = { PerguntarIntent: '' }
-for (const w of CARRIERS) {
+// nome da intent -> palavra falada antes do slot (a frase de exemplo do modelo)
+export const SPOKEN: Record<string, string> = {}
+function add(prefixo: string, spoken: string, text: string) {
   // "e" e "é" viram o mesmo slug: o segundo ganha uma letra para nao sobrescrever o primeiro.
-  let n = 'Q_' + slug(w), k = 2
-  while (QUESTION_INTENTS[n] !== undefined) n = 'Q_' + slug(w) + '_' + String.fromCharCode(96 + k++) // a Alexa nao aceita numero no nome
-  QUESTION_INTENTS[n] = w
+  let n = prefixo + slug(spoken), k = 2
+  while (QUESTION_INTENTS[n] !== undefined) n = prefixo + slug(spoken) + '_' + String.fromCharCode(96 + k++) // a Alexa nao aceita numero no nome
+  QUESTION_INTENTS[n] = text
+  SPOKEN[n] = spoken
 }
+for (const w of CARRIERS) add('Q_', w, w)
+for (const w of QUE_WORDS) add('QQ_', w, 'que ' + w)
 
 export function isQuestionIntent(name: string): boolean {
   return Object.prototype.hasOwnProperty.call(QUESTION_INTENTS, name)

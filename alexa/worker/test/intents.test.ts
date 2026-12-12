@@ -16,3 +16,9 @@ test('intent que nao e de pergunta ou slot vazio da vazio', () => {
   expect(questionText(b('Q_que', '  '))).toBe('')
   expect(questionText(b('Q_que'))).toBe('')
 })
+
+test('"que" engolido pela Alexa volta na frente', () => {
+  expect(questionText(b('QQ_dia', 'é hoje'))).toBe('que dia é hoje')
+  expect(questionText(b('QQ_horas', 'são'))).toBe('que horas são')
+  expect(questionText(b('QQ_mes', 'estamos'))).toBe('que mês estamos')
+})
