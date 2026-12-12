@@ -58,6 +58,7 @@ jobs:
             -derivedDataPath "$RUNNER_TEMP/dd" \
             PRODUCT_BUNDLE_IDENTIFIER="$BUNDLE_ID" \
             DEVELOPMENT_TEAM="$TEAM_ID" \
+            CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             build | tee "$RUNNER_TEMP/build.log" | tail -n 60
 

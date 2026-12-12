@@ -21,6 +21,13 @@ struct SettingsView: View {
     // Anthropic brand accent
     private let accentColor = Color(red: 232/255, green: 123/255, blue: 53/255)
 
+    private var appVersionText: String {
+        let info = Bundle.main.infoDictionary
+        let version = info?["CFBundleShortVersionString"] as? String ?? "?"
+        let build = info?["CFBundleVersion"] as? String ?? "?"
+        return "\(version) (build \(build))"
+    }
+
     var body: some View {
         NavigationStack {
             List {
@@ -36,6 +43,16 @@ struct SettingsView: View {
 
                 // -- Meta Ray-Ban Glasses --
                 rayBanSection
+
+                // -- App version (build = GitHub Actions run number) --
+                Section {
+                    HStack {
+                        Text("Versão do app")
+                        Spacer()
+                        Text(appVersionText)
+                            .foregroundStyle(.secondary)
+                    }
+                }
             }
             .listStyle(.insetGrouped)
             .navigationTitle("Configurações")
