@@ -6,10 +6,10 @@ export const FALAS = {
   desligado: 'O Bolt está desligado agora.',
   pensando: 'Ainda estou pensando. Diga: e aí.',
   repromptPensando: 'Diga: e aí, para eu falar a resposta.',
-  nadaPendente: 'Não tenho nenhuma resposta guardada. Diga: quero saber, e a sua pergunta.',
+  nadaPendente: 'Não entendi. Pode repetir a pergunta?',
   recusado: 'Não consegui validar esse pedido.',
   limite: 'Agora não. Muitos pedidos nesta hora.',
-  semPergunta: 'Não ouvi a pergunta. Diga: quero saber, e a sua pergunta.',
+  semPergunta: 'Não ouvi a pergunta. Pode repetir?',
 }
 
 export type Bridge = { send(s: string): void; close(code: number, reason: string): void }

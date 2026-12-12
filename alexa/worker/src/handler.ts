@@ -81,7 +81,7 @@ export async function handleAlexa(req: Request, env: Env, d: Deps): Promise<Resp
   if (env.DESLIGADO === '1') return speechResponse(FALAS.desligado, true)
 
   if (type === 'LaunchRequest') {
-    return speechResponse('Pode perguntar. Diga: quero saber, e a sua pergunta.', false, 'Diga: quero saber, e a sua pergunta.')
+    return speechResponse('Pode perguntar.', false, 'Qual é a sua pergunta?')
   }
   if (type !== 'IntentRequest') return bad()
 
@@ -97,16 +97,16 @@ export async function handleAlexa(req: Request, env: Env, d: Deps): Promise<Resp
     case 'AMAZON.CancelIntent':
       return speechResponse('Até logo.', true)
     case 'AMAZON.HelpIntent':
-      return speechResponse('Diga: quero saber, e a sua pergunta. Se eu demorar, diga: e aí.', false, 'Qual é a sua pergunta?')
+      return speechResponse('É só fazer a pergunta. Se eu demorar, diga: e aí.', false, 'Qual é a sua pergunta?')
     case 'AMAZON.FallbackIntent':
     case 'AMAZON.NavigateHomeIntent':
-      return speechResponse('Não entendi. Diga: quero saber, e a sua pergunta.', false, 'Qual é a sua pergunta?')
+      return speechResponse('Não entendi. Pode repetir a pergunta?', false, 'Qual é a sua pergunta?')
     case 'ContinuarIntent': {
       const out = await d.ask({ requestId, kind: 'continue' })
       return out.status === 'replay' ? bad() : speechResponse(out.speech, out.end, out.reprompt)
     }
     default:
-      return speechResponse('Não entendi. Diga: quero saber, e a sua pergunta.', false, 'Qual é a sua pergunta?')
+      return speechResponse('Não entendi. Pode repetir a pergunta?', false, 'Qual é a sua pergunta?')
   }
 }
 

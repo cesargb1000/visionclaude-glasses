@@ -81,7 +81,7 @@ describe('conversa', () => {
     const { deps, asked } = mk()
     expect(await speech(await post(deps, makeBody({ type: 'LaunchRequest' })))).toContain('Pode perguntar')
     expect(await speech(await post(deps, makeBody({ intent: 'AMAZON.StopIntent' })))).toBe('Até logo.')
-    expect(await speech(await post(deps, makeBody({ intent: 'AMAZON.HelpIntent' })))).toContain('quero saber')
+    expect(await speech(await post(deps, makeBody({ intent: 'AMAZON.HelpIntent' })))).toContain('fazer a pergunta')
     expect(asked.length).toBe(0)
   })
   test('SessionEndedRequest -> 200', async () => {
